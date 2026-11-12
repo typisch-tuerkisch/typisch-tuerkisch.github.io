@@ -2320,7 +2320,22 @@ const POOL = [
   return out;
 });
 
-const BUILD = "31.10.2026";
+const BUILD = "12.11.2026";
+
+/* Besucherzähler: GoatCounter, ohne Cookies und ohne fremdes Skript.
+   Es wird nur gezählt, dass die App geöffnet oder eine Lektion begonnen wurde.
+   Keine Kennung, kein Name, keine E-Mail. Leerer Code schaltet das Zählen ab. */
+const GC_CODE = "typischtuerkisch";
+function zaehle(pfad, titel, ereignis){
+  try{
+    if(!GC_CODE) return;
+    const q = new URLSearchParams({ p: pfad, t: titel || "", rnd: Math.random().toString(36).slice(2) });
+    if(ereignis) q.set("e", "true");
+    else { q.set("r", document.referrer || ""); q.set("s", [screen.width, screen.height, devicePixelRatio || 1].join(",")); }
+    const img = new Image(); img.src = "https://" + GC_CODE + ".goatcounter.com/count?" + q.toString();
+  }catch(e){}
+}
+window.addEventListener("load", () => zaehle(location.pathname || "/", "App geöffnet"));
 const CONTENT_VERSION = 2;   /* bei Umbau der Einheiten hochzählen */
 const LESSON_TARGET = 30;
 
@@ -3631,8 +3646,9 @@ function rechtScreen(seite){
   datenschutz: `
     <div class="sec"><h3>Kurz gesagt</h3>
       <p class="tw">Das Wichtigste in drei Sätzen</p>
-      <p>Solange du kein Konto anlegst, verlässt kein einziges Datum dein Gerät.
-      Dein Fortschritt liegt dann allein im Speicher deines Browsers.
+      <p>Solange du kein Konto anlegst, bleibt dein Fortschritt allein im Speicher deines Browsers.
+      Wir zählen nur, wie oft die App geöffnet und eine Lektion begonnen wird, ohne Cookies
+      und ohne dich wiederzuerkennen.
       Erst wenn du dich für ein Konto entscheidest, werden E-Mail, Passwort und Lernfortschritt
       auf einem Server gespeichert, damit du auf einem anderen Gerät weiterlernen kannst.</p></div>
 
@@ -3649,9 +3665,25 @@ function rechtScreen(seite){
       Sie erfolgt deshalb nach § 25 Absatz 2 Nummer 2 Telekommunikation-Digitale-Dienste-Datenschutz-Gesetz
       ohne Einwilligung. Diese Daten werden nicht an uns und nicht an Dritte übertragen.
       Du kannst sie jederzeit löschen, indem du in deinem Browser die Websitedaten entfernst.</p>
-      <div class="tp">Wir setzen keine Cookies, keine Zählpixel, keine Werbung
-      und kein Besucherstatistikwerkzeug ein. Darum fragt diese App dich auch nicht nach einer
-      Einwilligung für solche Dinge.</div></div>
+      <div class="tp">Wir setzen keine Cookies, keine Werbung und kein Werkzeug ein,
+      das dich über Seiten hinweg verfolgt. Für die schlichte Besucherzählung unten
+      brauchen wir deshalb keine Einwilligung.</div></div>
+
+    <div class="sec"><h3>Besucherzählung</h3>
+      <p class="tw">Wie viele kommen, nicht wer</p>
+      <p>Um zu sehen, wie viele Menschen die App nutzen, verwenden wir GoatCounter,
+      einen Dienst mit Sitz in den Niederlanden, der in der Europäischen Union betrieben wird.
+      Beim Öffnen der App und beim Beginn einer Lektion schickt dein Browser eine kurze Meldung dorthin.
+      Sie enthält den aufgerufenen Bereich, die Seite, von der du kommst,
+      Bildschirmgröße, Browser, Betriebssystem und das ungefähre Land.</p>
+      <p>Deine IP-Adresse wird dabei nur kurz zum Zählen verwendet und nicht gespeichert.
+      Es werden keine Cookies gesetzt und nichts auf deinem Gerät abgelegt,
+      ein Wiedererkennen über Tage oder andere Websites findet nicht statt.
+      Wir sehen nur Summen, niemals einzelne Personen.</p>
+      <p>Rechtsgrundlage ist Artikel 6 Absatz 1 Buchstabe f Datenschutz-Grundverordnung.
+      Unser berechtigtes Interesse liegt darin, zu verstehen, ob und wie die App genutzt wird,
+      um sie zu verbessern. Du kannst dem jederzeit widersprechen, etwa indem du
+      in deinem Browser Inhaltsblocker nutzt oder uns schreibst.</p></div>
 
     <div class="sec"><h3>Aufrufen der App, Serverprotokolle</h3>
       <p>Die App wird über GitHub Pages bereitgestellt, einen Dienst der GitHub, Inc.,
@@ -5789,6 +5821,7 @@ let L = null;
 function startLesson(idx){
   clearAdv();
   const les = FLAT[idx];
+  zaehle("lektion-gestartet", "Lektion gestartet", true);
   les.items.forEach(it => { delete it._played; });
   L = { idx, items: les.items.slice(), pos:0, right:0, wrong:0, title:les.t, state:"ask", picked:null, built:[], matched:[], msel:null, falsch:[], t0:Date.now() };
   render();
