@@ -286,6 +286,44 @@ window.addEventListener("appinstalled", function(){
   .reiter button span{white-space:nowrap}
   .reiter button.on{color:var(--red);border-bottom-color:var(--red)}
   .reiter .ic-svg{width:20px;height:20px}
+  .reiter button{min-width:64px}
+  .gk{padding:0 16px 24px}
+  .gkkopf{display:flex;align-items:center;justify-content:space-between}
+  .gkkopf h1{margin:0;font-size:24px;font-weight:900}
+  .gkserie{background:var(--gold-soft);color:var(--gold);font-weight:900;border-radius:999px;padding:5px 12px;font-size:14px}
+  .gkunter{color:var(--muted);font-weight:700;font-size:13.5px;margin:4px 0 12px}
+  .gkraster{display:grid;gap:6px;justify-content:center}
+  .gkr{display:grid;grid-template-columns:repeat(5,min(15vw,56px));gap:6px}
+  .gkc{aspect-ratio:1;border:2.5px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(22px,7vw,28px)}
+  .gkc.t{border-color:var(--text)}
+  .gkc.g,.gkk.g,.gkmr i.g{background:var(--green);border-color:var(--green);color:#fff}
+  .gkc.y,.gkk.y,.gkmr i.y{background:var(--gold);border-color:var(--gold);color:#fff}
+  .gkc.n,.gkk.n,.gkmr i.n{background:#9a9da8;border-color:#9a9da8;color:#fff}
+  .gkmeld{min-height:20px;text-align:center;color:var(--red-dark);font-weight:800;font-size:13.5px;margin-top:8px}
+  .gktipp{background:var(--red-soft);color:var(--red-dark);border-radius:14px;padding:9px 12px;font-size:13.5px;font-weight:700;text-align:center;margin-bottom:6px}
+  .gkkb{margin-top:8px}
+  .gkkr{display:flex;justify-content:center;gap:4px;margin-top:6px}
+  .gkk{flex:1;max-width:34px;height:48px;border-radius:8px;background:var(--surface-2);font-weight:800;font-size:15px;color:var(--text);padding:0}
+  .gkk.weit{max-width:58px;flex:1.6;font-size:12px}
+  .gkwon{text-align:center;font-weight:900;font-size:26px;color:var(--green);margin-top:8px}
+  .gkwon.verl{color:var(--muted);font-size:20px}
+  .gkmini{display:grid;gap:3px;justify-content:center;margin-top:10px}
+  .gkmr{display:grid;grid-template-columns:repeat(5,20px);gap:3px}
+  .gkmr i{height:20px;border-radius:5px;display:block}
+  .gkkarte{border:2px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:14px}
+  .gkwort{font-weight:900;font-size:30px;color:var(--red)}
+  .gksilb{color:var(--muted);font-weight:700;font-size:14px;margin-top:2px}
+  .gktext{font-weight:700;font-size:15.5px;line-height:1.45;margin:10px 0 0}
+  .gkkult{margin-top:10px;background:var(--gold-soft);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700;line-height:1.4}
+  .gkkult b{color:var(--gold)}
+  .gkstat{display:flex;justify-content:space-around;margin:16px 0 6px;text-align:center}
+  .gkstat b{display:block;font-weight:900;font-size:22px}.gkstat span{font-size:12px;color:var(--muted);font-weight:700}
+  .gk .cta{margin-top:12px}
+  .gk .cta.gkig{background:linear-gradient(90deg,#f58529,#dd2a7b 50%,#8134af);box-shadow:0 4px 0 #6a2a8f}
+  .gk .cta.gkfb{background:#1877f2;box-shadow:0 4px 0 #0f5bc4}
+  .gkhint{text-align:center;color:var(--muted);font-size:12.5px;font-weight:700;margin:10px 0 0}
+  .gknext{text-align:center;color:var(--muted);font-weight:800;font-size:14px;margin-top:12px}
+  .gklink{display:inline-flex;align-items:center;gap:6px}
   .themerow.zu{opacity:1}
   .themerow.zu b{color:var(--muted)}
 
@@ -3115,6 +3153,7 @@ function willkommenScreen(aufgedeckt){
         : `<button class="wfrage" id="wAuf">Was heißt es?</button>`}
     </div>
     <button class="cta" id="wLos">Zeig mir, was mich erwartet</button>
+    <div class="switchline" style="margin-top:14px"><button id="wSpiel" class="gklink">🎲 Oder spiel das Wort des Tages</button></div>
     <div class="switchline" style="margin-top:16px">Schon dabei? <button id="wAn">Anmelden</button></div>
     <div class="switchline" style="margin-top:16px"><button id="wRecht">Impressum und Datenschutz</button></div>
   </div>`;
@@ -3122,6 +3161,7 @@ function willkommenScreen(aufgedeckt){
   if(g("wAuf")) g("wAuf").onclick = () => willkommenScreen(true);
   g("wLos").onclick = grussScreen;
   g("wAn").onclick = () => authScreen("login");
+  g("wSpiel").onclick = gkOhneProfil;
   g("wRecht").onclick = () => rechtScreen("impressum");
 }
 
@@ -3173,6 +3213,7 @@ function authScreen(mode, hinweis){
     <div class="switchline" style="margin-top:12px"><button id="vergessen">Passwort vergessen</button></div>
     <div class="switchline" style="margin-top:16px">Noch kein Konto? <button id="toNew">Konto erstellen</button></div>
     <div class="switchline" style="margin-top:16px"><button id="guest">Erst einmal ohne Profil hineinschauen</button></div>
+    <div class="switchline" style="margin-top:12px"><button id="aSpiel" class="gklink">🎲 Oder spiel das Wort des Tages</button></div>
 
     ${alte.length ? `<div class="switchline" style="margin-top:24px">
       <button id="toAlt">Auf diesem Gerät gibt es ${alte.length === 1 ? "ein Profil" : alte.length + " Profile"} ohne Konto</button></div>` : ""}
@@ -3189,6 +3230,7 @@ function authScreen(mode, hinweis){
     enterApp();
   };
   if(g("toAlt")) g("toAlt").onclick = () => alteProfile();
+  g("aSpiel").onclick = gkOhneProfil;
 
   g("vergessen").onclick = async () => {
     const mail = (g("mail").value || "").trim();
@@ -3647,7 +3689,7 @@ function rechtScreen(seite){
     <div class="sec"><h3>Kurz gesagt</h3>
       <p class="tw">Das Wichtigste in drei Sätzen</p>
       <p>Solange du kein Konto anlegst, bleibt dein Fortschritt allein im Speicher deines Browsers.
-      Wir zählen nur, wie oft die App geöffnet, eine Lektion begonnen und der Hinweis zum Konto angetippt wird, ohne Cookies
+      Wir zählen nur, wie oft die App geöffnet, eine Lektion oder das Wort des Tages begonnen, ein Ergebnis geteilt und der Hinweis zum Konto angetippt wird, ohne Cookies
       und ohne dich wiederzuerkennen.
       Erst wenn du dich für ein Konto entscheidest, werden E-Mail, Passwort und Lernfortschritt
       auf einem Server gespeichert, damit du auf einem anderen Gerät weiterlernen kannst.</p></div>
@@ -3673,7 +3715,7 @@ function rechtScreen(seite){
       <p class="tw">Wie viele kommen, nicht wer</p>
       <p>Um zu sehen, wie viele Menschen die App nutzen, verwenden wir GoatCounter,
       einen Dienst mit Sitz in den Niederlanden, der in der Europäischen Union betrieben wird.
-      Beim Öffnen der App, beim Beginn einer Lektion und beim Antippen des Kontohinweises schickt dein Browser eine kurze Meldung dorthin.
+      Beim Öffnen der App, beim Beginn einer Lektion, beim Spielen und Teilen des Wortes des Tages und beim Antippen des Kontohinweises schickt dein Browser eine kurze Meldung dorthin.
       Sie enthält den aufgerufenen Bereich, die Seite, von der du kommst,
       Bildschirmgröße, Browser, Betriebssystem und das ungefähre Land.</p>
       <p>Deine IP-Adresse wird dabei nur kurz zum Zählen verwendet und nicht gespeichert.
@@ -3887,7 +3929,8 @@ const REITER = [
   ["lernen", "Lernen",    "puzzle", () => home()],
   ["kultur", "Kulturecke","eye",    () => kulturScreen()],
   ["vst",    "Verstehen", "quest",  () => vstScreen()],
-  ["hoer",   "Hörecke",   "phones", () => hoerScreen()]
+  ["hoer",   "Hörecke",   "phones", () => hoerScreen()],
+  ["spiel",  "Spiel",     "grid",   () => gkScreen()]
 ];
 
 function reiter(aktiv){
@@ -6175,6 +6218,300 @@ function examResult(){
   const ag = document.getElementById("again");
   if(ag) ag.onclick = () => startExam(ui);
   if(ok) konfetti(true);
+}
+
+/* ---------- GÜNÜN KELİMESİ ----------
+   Jeden Tag ein Wort mit fünf Buchstaben, für alle dasselbe.
+   Sechs Versuche. Gespeichert wird nur auf diesem Gerät. */
+
+const GK_START = "2026-12-12";
+const GK_N = 5, GK_VERSUCHE = 6;
+const GK_LINK = "https://typisch-tuerkisch.github.io";
+const GK_HANDLE = "@typisch__turkisch";
+const GK_WORTE = [{"w": "gönül", "s": "gö·nül", "de": "das Herz, die Seele", "t": "Gönül ist mehr als das Herz im Körper. Es ist der Ort, an dem Liebe, Sehnsucht und Freundschaft wohnen.", "k": ["Gönül almak", "heißt wörtlich das Herz nehmen. Gemeint ist, jemanden zu versöhnen, nachdem man ihn gekränkt hat."], "tip": "Kommt in fast jedem türkischen Liebeslied vor"}, {"w": "çorba", "s": "çor·ba", "de": "die Suppe", "t": "In der Türkei gibt es Suppe zu jeder Tageszeit, sogar zum Frühstück.", "k": ["Mercimek çorbası", "die rote Linsensuppe, ist der Klassiker. Dazu Zitrone und Pul Biber."], "tip": "Kommt oft als Erstes auf den Tisch"}, {"w": "nazar", "s": "na·zar", "de": "der böse Blick", "t": "Man glaubt, dass ein neidischer oder sogar bewundernder Blick Unglück bringen kann.", "k": ["Nazar boncuğu", "das blaue Glasauge, soll davor schützen. Und wer etwas lobt, sagt schnell maşallah dazu."], "tip": "Dagegen hängt ein blaues Glasauge"}, {"w": "simit", "s": "si·mit", "de": "der Sesamring", "t": "Der knusprige Sesamring ist das Frühstück für unterwegs, vor allem in Istanbul.", "k": ["Simitçi", "heißt der Verkäufer. Er trägt die Ringe oft auf einem Tablett auf dem Kopf. Dazu gehört ein Glas Tee."], "tip": "Rund, mit Sesam, vom Straßenverkäufer"}, {"w": "canım", "s": "ca·nım", "de": "mein Lieber, meine Liebe", "t": "Can heißt Leben oder Seele, canım also wörtlich meine Seele.", "k": ["Canım", "sagt man zu Kindern, zur Freundin, sogar zur Verkäuferin. Es ist warm, aber ganz alltäglich."], "tip": "Eine liebe Anrede, die man ständig hört"}, {"w": "komşu", "s": "kom·şu", "de": "der Nachbar, die Nachbarin", "t": "Nachbarn sind in der Türkei fast Familie.", "k": ["Komşu tabağı", "Ein Teller, den man gefüllt bekommt, geht nie leer zurück. Man bringt ihn mit etwas Selbstgemachtem wieder."], "tip": "Wohnt nebenan"}, {"w": "huzur", "s": "hu·zur", "de": "der innere Frieden", "t": "Huzur ist die Ruhe, die man spürt, wenn alles gut ist.", "k": ["Huzur bulmak", "heißt Frieden finden. Ein Glas Tee am Meer, die Familie am Tisch, so fühlt sich huzur an."], "tip": "Ein Gefühl von tiefer Ruhe"}, {"w": "kahve", "s": "kah·ve", "de": "der Kaffee", "t": "Über die Osmanen kam der Kaffee nach Wien und von dort in ganz Europa an den Tisch.", "k": ["Bir kahvenin kırk yıl hatırı vardır", "Eine Tasse Kaffee wird vierzig Jahre nicht vergessen."], "tip": "Schwarz, mit Satz, aus einer kleinen Tasse"}, {"w": "sevda", "s": "sev·da", "de": "die leidenschaftliche Liebe", "t": "Sevda ist Liebe, die ein bisschen wehtut.", "k": ["Sevda", "stammt aus dem Arabischen und bedeutete einst Schwermut. Darum klingt darin immer auch Sehnsucht mit."], "tip": "Liebe mit Herzschmerz"}, {"w": "tamam", "s": "ta·mam", "de": "okay, in Ordnung", "t": "Wohl das meistgesagte Wort in der Türkei.", "k": ["Tamam mı?", "heißt okay so? Und die Antwort ist einfach tamam."], "tip": "Damit sagt man ja, passt"}, {"w": "sofra", "s": "sof·ra", "de": "der gedeckte Tisch", "t": "Sofra ist nicht nur der Tisch, sondern alles, was darauf steht, und alle, die daran sitzen.", "k": ["Elinize sağlık", "Gesundheit euren Händen, sagt man nach dem Essen als Dank an die Köchin oder den Koch."], "tip": "Hier kommt die Familie zusammen"}, {"w": "lokum", "s": "lo·kum", "de": "Lokum, die weiche Süßigkeit", "t": "Lokum wird zum Kaffee gereicht, mit Rosenwasser, Pistazien oder Nüssen.", "k": ["Türkischer Honig", "heißt in Deutschland etwas ganz anderes, nämlich weißer Nougat. Lokum ist weich und mit Puderzucker bestäubt."], "tip": "Süß, weich, mit Puderzucker"}, {"w": "özlem", "s": "öz·lem", "de": "die Sehnsucht", "t": "Özlem ist das Vermissen eines Menschen oder eines Ortes.", "k": ["Seni özledim", "heißt ich habe dich vermisst. Özlem ist auch ein beliebter Mädchenname."], "tip": "Das Gefühl, jemanden zu vermissen"}, {"w": "haydi", "s": "hay·di", "de": "komm, los", "t": "Haydi treibt an, beim Aufbruch, beim Spiel, beim Tanzen.", "k": ["Hadi", "ist die kurze Form. Hadi canım kann auch heißen ach was, echt jetzt."], "tip": "Damit sagt man los geht's"}, {"w": "deniz", "s": "de·niz", "de": "das Meer", "t": "Die Türkei liegt an vier Meeren.", "k": ["Akdeniz", "ist das Mittelmeer, wörtlich das weiße Meer. Karadeniz ist das Schwarze Meer. Deniz ist auch ein Vorname."], "tip": "Blau, salzig, und die Türkei hat gleich vier davon"}, {"w": "masal", "s": "ma·sal", "de": "das Märchen", "t": "Türkische Märchen beginnen fast immer mit demselben Satz.", "k": ["Bir varmış bir yokmuş", "Es war einmal, es war keinmal. So fängt jedes Märchen an."], "tip": "Es war einmal"}, {"w": "teyze", "s": "tey·ze", "de": "die Tante mütterlicherseits", "t": "Im Türkischen hat jede Tante ihren eigenen Namen.", "k": ["Teyze", "ist die Schwester der Mutter, hala die Schwester des Vaters. Und jede ältere Frau auf der Straße nennt man freundlich teyze."], "tip": "Die Schwester der Mutter"}, {"w": "kolay", "s": "ko·lay", "de": "leicht, einfach", "t": "Das Gegenteil ist zor, schwer.", "k": ["Kolay gelsin", "sagt man zu jedem, der gerade arbeitet. Möge es dir leicht fallen."], "tip": "Nicht schwer"}, {"w": "börek", "s": "bö·rek", "de": "gefüllte Teigtaschen aus Yufka", "t": "Börek gibt es mit Käse, Spinat oder Hackfleisch, gerollt, gefaltet oder vom Blech.", "k": ["Börek", "gehört zum Frühstück, zum Besuch und zum Tee. Wer Gäste erwartet, macht Börek."], "tip": "Dünner Teig, gefüllt mit Käse oder Spinat"}, {"w": "sabır", "s": "sa·bır", "de": "die Geduld", "t": "Sabır hört man in der Türkei oft, als Trost und als Rat.", "k": ["Sabreden derviş muradına ermiş", "Der geduldige Derwisch erreicht sein Ziel."], "tip": "Braucht man beim Warten"}, {"w": "düğün", "s": "dü·ğün", "de": "die Hochzeit", "t": "Türkische Hochzeiten sind groß, laut und dauern oft mehrere Tage.", "k": ["Kına gecesi", "ist der Henna Abend vor der Hochzeit. Bei der Feier steckt man dem Brautpaar Geld oder Gold an."], "tip": "Braut, Bräutigam und viele Gäste"}, {"w": "ekmek", "s": "ek·mek", "de": "das Brot", "t": "Brot ist heilig. Wer ein Stück auf dem Boden findet, hebt es auf und legt es höher.", "k": ["Ekmek çarpsın", "Das Brot soll mich strafen. Man schwört beim Brot, so wertvoll ist es."], "tip": "Kommt zu jedem Essen auf den Tisch"}, {"w": "kuzum", "s": "ku·zum", "de": "mein Lämmchen", "t": "Kuzu ist das Lamm, kuzum eine zärtliche Anrede.", "k": ["Kuzum", "sagen Mütter und Großmütter zu Kindern, aber auch Freundinnen untereinander."], "tip": "Zärtliche Anrede, ein junges Tier"}, {"w": "merak", "s": "me·rak", "de": "die Neugier, die Sorge", "t": "Merak hat zwei Seiten, neugierig sein und sich Sorgen machen.", "k": ["Merak etme", "heißt mach dir keine Sorgen. Merak ettim kann heißen ich war neugierig oder ich habe mir Sorgen gemacht."], "tip": "Neugier und Sorge in einem Wort"}, {"w": "hamam", "s": "ha·mam", "de": "das türkische Bad", "t": "Im Hamam schwitzt man auf heißem Marmor und wird mit dem kese Handschuh abgeschrubbt.", "k": ["Gelin hamamı", "Früher ging die Braut vor der Hochzeit mit allen Frauen der Familie in den Hamam."], "tip": "Heißer Marmor, Dampf und Schaum"}, {"w": "yavaş", "s": "ya·vaş", "de": "langsam", "t": "Yavaş yavaş heißt Schritt für Schritt.", "k": ["Daha yavaş lütfen", "Bitte langsamer. Der wichtigste Satz, wenn jemand zu schnell spricht."], "tip": "Nicht schnell"}, {"w": "şeker", "s": "şe·ker", "de": "der Zucker, die Süßigkeit", "t": "Şeker ist Zucker und auch ein Bonbon.", "k": ["Şeker Bayramı", "ist das Fest nach dem Ramadan. Kinder gehen von Tür zu Tür und bekommen Süßes. Zu einem süßen Menschen sagt man çok şekersin."], "tip": "Süß, weiß, kommt in den Tee"}, {"w": "gelin", "s": "ge·lin", "de": "die Braut, die Schwiegertochter", "t": "Gelin ist die Braut, und so bleibt man für die Familie des Mannes ein Leben lang.", "k": ["Gelin", "kommt von gelmek, kommen. Gemeint ist die, die in die Familie kommt."], "tip": "Kommt in die Familie des Mannes"}, {"w": "vapur", "s": "va·pur", "de": "die Fähre", "t": "In Istanbul ist die Fähre das schönste Verkehrsmittel.", "k": ["Vapur", "Auf der Fähre gibt es Tee im Glas und Simit, und die Möwen fliegen mit."], "tip": "Fährt über den Bosporus"}, {"w": "eyvah", "s": "ey·vah", "de": "oh nein", "t": "Eyvah ruft man, wenn gerade etwas schiefgeht.", "k": ["Eyvah eyvah", "klingt noch dramatischer. Man hört es, wenn die Milch überkocht oder der Bus gerade abfährt."], "tip": "Ein Ausruf, wenn etwas schiefgeht"}, {"w": "dolma", "s": "dol·ma", "de": "gefülltes Gemüse", "t": "Dolma kommt von doldurmak, füllen.", "k": ["Dolma", "Gefüllt werden Paprika, Zucchini oder Weinblätter. Mit Fleisch isst man sie warm, mit Reis und Olivenöl kalt."], "tip": "Gefüllte Paprika oder Weinblätter"}, {"w": "akşam", "s": "ak·şam", "de": "der Abend", "t": "İyi akşamlar heißt guten Abend.", "k": ["Akşam yemeği", "ist das Abendessen, die Mahlzeit, bei der die ganze Familie zusammenkommt."], "tip": "Nach dem Tag, vor der Nacht"}, {"w": "kilim", "s": "ki·lim", "de": "der gewebte Teppich", "t": "Ein Kilim ist flach gewebt, ohne Flor.", "k": ["Kilim", "Die Muster erzählen Geschichten. Das Auge schützt vor nazar, das Widderhorn steht für Kraft."], "tip": "Ein bunter, flacher Teppich"}, {"w": "sevgi", "s": "sev·gi", "de": "die Liebe, die Zuneigung", "t": "Sevgi ist die ruhige, warme Liebe, zu Familie, Freunden und Tieren.", "k": ["Sevgiler", "am Ende einer Nachricht heißt liebe Grüße."], "tip": "Steht oft am Ende einer Nachricht"}, {"w": "çarşı", "s": "çar·şı", "de": "der Markt, das Einkaufsviertel", "t": "Kapalıçarşı in Istanbul ist einer der ältesten überdachten Märkte der Welt.", "k": ["Çarşıya gidiyorum", "heißt ich gehe in die Stadt, zum Einkaufen."], "tip": "Hier wird gehandelt und gefeilscht"}, {"w": "tatlı", "s": "tat·lı", "de": "süß, der Nachtisch", "t": "Tatlı ist süß und zugleich das Dessert.", "k": ["Tatlı yiyelim, tatlı konuşalım", "Lasst uns Süßes essen und süß miteinander reden. Das sagt man nach einem Streit."], "tip": "Gibt es nach dem Essen"}, {"w": "halay", "s": "ha·lay", "de": "der Reigentanz", "t": "Beim Halay tanzen alle in einer Reihe, Hand in Hand oder Schulter an Schulter.", "k": ["Halaybaşı", "heißt der, der vorne mit einem Tuch tanzt. Ohne Halay ist keine Hochzeit komplett."], "tip": "Getanzt in einer langen Reihe"}, {"w": "bulut", "s": "bu·lut", "de": "die Wolke", "t": "Bulut ist auch ein Vorname für Jungen.", "k": ["Bulutların üstünde", "heißt über den Wolken."], "tip": "Weiß und am Himmel"}, {"w": "köfte", "s": "köf·te", "de": "die Frikadelle", "t": "Fast jede Region hat ihre eigene Köfte.", "k": ["İzmir köfte", "wird mit Kartoffeln und Tomaten im Ofen geschmort. İnegöl köfte kommt vom Grill."], "tip": "Kleine Fleischbällchen"}, {"w": "şükür", "s": "şü·kür", "de": "der Dank, die Dankbarkeit", "t": "Şükür ist der Dank an Gott und im Alltag einfach Erleichterung.", "k": ["Çok şükür", "Gott sei Dank, sagt man auch ganz nebenbei. Wie geht's? Çok şükür, gut."], "tip": "Gott sei Dank"}, {"w": "hayat", "s": "ha·yat", "de": "das Leben", "t": "Hayat güzel heißt das Leben ist schön.", "k": ["Hayat bu", "So ist das Leben. Das sagt man mit einem Schulterzucken."], "tip": "Man hat nur eines davon"}, {"w": "martı", "s": "mar·tı", "de": "die Möwe", "t": "Die Möwe gehört zu Istanbul wie der Tee.", "k": ["Martı", "Wer auf der Fähre ein Stück Simit hochhält, hat sofort eine Möwe neben sich."], "tip": "Fliegt über dem Bosporus"}, {"w": "ayran", "s": "ay·ran", "de": "das Joghurtgetränk", "t": "Ayran ist Joghurt, Wasser und etwas Salz.", "k": ["Ayran", "ist der Klassiker zu Döner und Kebap, am besten schäumend aus dem Kupferbecher."], "tip": "Weiß, salzig, kalt"}, {"w": "güzel", "s": "gü·zel", "de": "schön", "t": "Güzel ist eines der Wörter, die man am meisten hört.", "k": ["Çok güzel olmuş", "Ist sehr gut geworden. Das schönste Lob für jemanden, der gekocht hat."], "tip": "Das Gegenteil von hässlich"}, {"w": "tavla", "s": "tav·la", "de": "das Backgammon", "t": "Tavla wird im Kaffeehaus gespielt, mit lautem Klappern.", "k": ["Şeş beş", "Die Würfelzahlen sagt man auf Persisch. Şeş beş heißt sechs und fünf."], "tip": "Würfel, Steine und viel Geklapper"}, {"w": "sabah", "s": "sa·bah", "de": "der Morgen", "t": "Am Morgen sagt man günaydın, wörtlich der Tag ist hell.", "k": ["Kahvaltı", "das Frühstück, ist am Wochenende ein Fest mit Oliven, Käse, Ei und Tee."], "tip": "Wenn die Sonne aufgeht"}, {"w": "bebek", "s": "be·bek", "de": "das Baby, die Puppe", "t": "Bebek ist das Baby und auch die Puppe.", "k": ["Maşallah", "sagt man, wenn man ein Baby sieht, damit kein nazar es trifft. Bebek ist auch ein schöner Stadtteil am Bosporus."], "tip": "Klein und neu auf der Welt"}, {"w": "köprü", "s": "köp·rü", "de": "die Brücke", "t": "Über den Bosporus führen drei Brücken, sie verbinden Europa mit Asien.", "k": ["Köprü", "In Istanbul fährt man morgens nach Europa zur Arbeit und abends nach Asien nach Hause."], "tip": "Führt über das Wasser"}, {"w": "şarkı", "s": "şar·kı", "de": "das Lied", "t": "Şarkı söylemek heißt singen.", "k": ["Şarkı", "Türkische Lieder handeln oft von gönül, sevda und hasret, also Herz, Liebe und Sehnsucht."], "tip": "Wird gesungen"}, {"w": "pilav", "s": "pi·lav", "de": "der Reis als Beilage", "t": "Pilav ist gekochter Reis, oft mit gerösteten Nudeln, şehriyeli pilav.", "k": ["Bulgur pilavı", "aus Weizengrütze ist genauso beliebt. Ohne pilav fehlt etwas auf dem Teller."], "tip": "Beilage aus Reis"}, {"w": "bahar", "s": "ba·har", "de": "der Frühling", "t": "Bahar ist auch ein Mädchenname.", "k": ["Hıdırellez", "ist das Frühlingsfest am 6. Mai. Man schreibt Wünsche auf und hängt sie an einen Rosenstrauch."], "tip": "Kommt nach dem Winter"}, {"w": "aşkım", "s": "aş·kım", "de": "mein Schatz, meine Liebe", "t": "Aşk ist die große, romantische Liebe, aşkım heißt meine Liebe.", "k": ["Aşkım", "sagt man zum Partner. Unter Freundinnen hört man es aber auch ganz locker."], "tip": "So nennt man den Partner"}, {"w": "pazar", "s": "pa·zar", "de": "der Markt, der Sonntag", "t": "Pazar ist der Wochenmarkt und auch der Sonntag.", "k": ["Gel abla gel", "Komm große Schwester, komm. So rufen die Händler auf dem pazar."], "tip": "Ein Wochentag und ein Ort zum Einkaufen"}, {"w": "şimdi", "s": "şim·di", "de": "jetzt", "t": "Şimdi heißt jetzt, aber nicht immer sofort.", "k": ["Şimdi geliyorum", "Ich komme jetzt. Das kann auch in zehn Minuten heißen."], "tip": "Nicht gestern, nicht morgen"}, {"w": "incir", "s": "in·cir", "de": "die Feige", "t": "Die Feigen aus Aydın und İzmir sind berühmt.", "k": ["İncir çekirdeğini doldurmaz", "Füllt keinen Feigenkern. So sagt man über etwas völlig Unwichtiges."], "tip": "Süße Frucht aus der Ägäis"}, {"w": "davul", "s": "da·vul", "de": "die große Trommel", "t": "Davul und zurna gehören zu jeder Hochzeit auf dem Land.", "k": ["Davulcu", "Im Ramadan geht der Trommler nachts durch die Straßen und weckt alle zum sahur, dem Essen vor Sonnenaufgang."], "tip": "Wird laut mit Schlägeln geschlagen"}, {"w": "yayla", "s": "yay·la", "de": "die Hochalm", "t": "Yayla ist die Sommerweide in den Bergen.", "k": ["Yayla", "Am Schwarzen Meer ziehen Familien im Sommer auf die Yayla, mit Nebel, Tee und Musik."], "tip": "Grün, hoch, im Sommer"}, {"w": "salep", "s": "sa·lep", "de": "das warme Orchideengetränk", "t": "Salep ist ein heißes Wintergetränk aus Milch und Orchideenknollen, mit Zimt.", "k": ["Salep", "An kalten Tagen trinkt man ihn auf der Fähre oder am Straßenstand."], "tip": "Heiß, mit Zimt, im Winter"}, {"w": "hayır", "s": "ha·yır", "de": "nein, das Gute", "t": "Hayır heißt nein und gleichzeitig das Gute.", "k": ["Hayırlı olsun", "wünscht man zu allem Neuen, ob Auto, Wohnung oder Job. Möge es Gutes bringen."], "tip": "Das Gegenteil von evet"}, {"w": "evlat", "s": "ev·lat", "de": "das Kind, der Nachwuchs", "t": "Evlat ist das eigene Kind, egal wie alt.", "k": ["Evladım", "mein Kind, sagen Eltern auch zu erwachsenen Kindern, liebevoll oder wenn es ernst wird."], "tip": "Das Kind, egal wie alt"}];
+
+function gkHeute(){
+  try{ return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date()); }
+  catch(e){ return todayStr(); }
+}
+function gkTage(a, b){ return Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5); }
+function gkWort(){
+  const tag = gkHeute();
+  const i = Math.max(0, gkTage(GK_START, tag)) % GK_WORTE.length;
+  return Object.assign({ tag }, GK_WORTE[i]);
+}
+const gkGross = s => String(s).toLocaleUpperCase("tr-TR");
+const gkBuchst = s => Array.from(gkGross(s));
+
+function gkLaden(k, leer){ try{ return JSON.parse(localStorage.getItem(k) || "null") || leer; }catch(e){ return leer; } }
+function gkSpeichern(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function gkStand(){
+  const w = gkWort();
+  let st = gkLaden("tt_gk", null);
+  if(!st || st.tag !== w.tag) st = { tag: w.tag, versuche: [], fertig: false, geloest: false };
+  return st;
+}
+function gkStatistik(){ return gkLaden("tt_gk_stat", { gespielt: 0, geloest: 0, serie: 0, beste: 0, zuletzt: "" }); }
+
+/* Grün, Gelb, Grau, doppelte Buchstaben richtig gezählt */
+function gkWerten(rate, ziel){
+  const r = gkBuchst(rate), z = gkBuchst(ziel), erg = Array(GK_N).fill("n"), rest = {};
+  for(let i = 0; i < GK_N; i++){
+    if(r[i] === z[i]) erg[i] = "g";
+    else rest[z[i]] = (rest[z[i]] || 0) + 1;
+  }
+  for(let i = 0; i < GK_N; i++){
+    if(erg[i] !== "g" && rest[r[i]]){ erg[i] = "y"; rest[r[i]]--; }
+  }
+  return erg;
+}
+
+let GK_EINGABE = "", GK_BILD = null, GK_MELDUNG = "";
+
+function gkScreen(){
+  const w = gkWort(), st = gkStand();
+  if(st.fertig) return gkErgebnis();
+  zaehle("spiel-geoeffnet", "Wort des Tages geöffnet", true);
+  gkZeichnen();
+}
+
+function gkZeile(wort, farben, aktiv){
+  const b = gkBuchst(wort);
+  let h = "";
+  for(let i = 0; i < GK_N; i++){
+    const f = farben ? farben[i] : (aktiv && b[i] ? "t" : "");
+    h += `<div class="gkc ${f}">${esc(b[i] || "")}</div>`;
+  }
+  return `<div class="gkr">${h}</div>`;
+}
+
+function gkTasten(st, w){
+  const best = {};
+  const rang = { g: 3, y: 2, n: 1 };
+  st.versuche.forEach(v => {
+    const f = gkWerten(v, w.w), b = gkBuchst(v);
+    b.forEach((ch, i) => { if(!best[ch] || rang[f[i]] > rang[best[ch]]) best[ch] = f[i]; });
+  });
+  const reihen = ["ERTYUIOPĞÜ", "ASDFGHJKLŞİ", "ZCVBNMÖÇ"];
+  return `<div class="gkkb">${reihen.map((r, ri) =>
+    `<div class="gkkr">${ri === 2 ? `<button class="gkk weit" data-k="ENTER">Prüfen</button>` : ""}${
+      Array.from(r).map(ch => `<button class="gkk ${best[ch] || ""}" data-k="${ch}">${ch}</button>`).join("")
+    }${ri === 2 ? `<button class="gkk weit" data-k="DEL" aria-label="Löschen">⌫</button>` : ""}</div>`
+  ).join("")}</div>`;
+}
+
+function gkZeichnen(){
+  const w = gkWort(), st = gkStand(), s = gkStatistik();
+  let raster = "";
+  for(let z = 0; z < GK_VERSUCHE; z++){
+    if(z < st.versuche.length) raster += gkZeile(st.versuche[z], gkWerten(st.versuche[z], w.w));
+    else if(z === st.versuche.length) raster += gkZeile(GK_EINGABE, null, true);
+    else raster += gkZeile("", null);
+  }
+  const tipp = st.versuche.length >= 3;
+  app.innerHTML = topbar() + reiter("spiel") + `
+    <div class="gk">
+      <div class="gkkopf"><h1>Günün Kelimesi</h1>${s.serie ? `<span class="gkserie">🔥 ${s.serie}</span>` : ""}</div>
+      <p class="gkunter">Das Wort des Tages. Fünf Buchstaben, sechs Versuche, jeden Tag ein neues Wort.</p>
+      <div class="gkraster">${raster}</div>
+      <div class="gkmeld" id="gkMeld">${esc(GK_MELDUNG)}</div>
+      ${tipp ? `<div class="gktipp">Tipp: ${esc(w.tip)}</div>` : ""}
+      ${gkTasten(st, w)}
+    </div>`;
+  GK_MELDUNG = "";
+  document.getElementById("chip").onclick = profileSheet;
+  wireReiter();
+  app.querySelectorAll("[data-k]").forEach(b => { b.onclick = () => gkTaste(b.dataset.k); });
+}
+
+function gkTaste(k){
+  const st = gkStand();
+  if(st.fertig) return;
+  if(k === "DEL"){ GK_EINGABE = gkBuchst(GK_EINGABE).slice(0, -1).join(""); return gkZeichnen(); }
+  if(k === "ENTER"){
+    if(gkBuchst(GK_EINGABE).length < GK_N){ GK_MELDUNG = "Noch nicht fünf Buchstaben"; return gkZeichnen(); }
+    const w = gkWort();
+    if(!st.versuche.length) zaehle("spiel-gestartet", "Wort des Tages begonnen", true);
+    st.versuche.push(GK_EINGABE);
+    GK_EINGABE = "";
+    const ok = gkGross(st.versuche[st.versuche.length - 1]) === gkGross(w.w);
+    if(ok || st.versuche.length >= GK_VERSUCHE){
+      st.fertig = true; st.geloest = ok;
+      const s = gkStatistik();
+      s.gespielt++;
+      if(ok){
+        s.geloest++;
+        const gestern = new Date(Date.parse(w.tag + "T12:00:00Z") - 864e5).toISOString().slice(0, 10);
+        s.serie = (s.zuletzt === gestern) ? s.serie + 1 : 1;
+        s.beste = Math.max(s.beste || 0, s.serie);
+        s.zuletzt = w.tag;
+        sfx("done");
+      } else {
+        s.serie = 0;
+        sfx("wrong");
+      }
+      gkSpeichern("tt_gk_stat", s);
+      gkSpeichern("tt_gk", st);
+      if(ok) zaehle("spiel-geloest", "Wort des Tages gelöst", true);
+      return gkErgebnis();
+    }
+    gkSpeichern("tt_gk", st);
+    return gkZeichnen();
+  }
+  if(gkBuchst(GK_EINGABE).length < GK_N){ GK_EINGABE += k; gkZeichnen(); }
+}
+
+/* Tastatur am Computer */
+document.addEventListener("keydown", e => {
+  if(!document.querySelector(".gkkb") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if(e.key === "Enter"){ e.preventDefault(); return gkTaste("ENTER"); }
+  if(e.key === "Backspace"){ e.preventDefault(); return gkTaste("DEL"); }
+  const ch = gkGross(e.key);
+  if(Array.from(ch).length === 1 && /[A-ZÇĞİIÖŞÜ]/.test(ch)) gkTaste(ch);
+});
+
+function gkEmoji(st, w){
+  const m = { g: "🟩", y: "🟨", n: "⬜" };
+  return st.versuche.map(v => gkWerten(v, w.w).map(f => m[f]).join("")).join("\n");
+}
+function gkTeilText(st, w, s){
+  const zahl = st.geloest ? st.versuche.length : "X";
+  return `Mein Wort des Tages bei ${GK_HANDLE}, ${zahl}/${GK_VERSUCHE}${s.serie ? " 🔥" + s.serie : ""}\n${gkEmoji(st, w)}\nSchaffst du es schneller? ${GK_LINK}`;
+}
+
+function gkCountdown(){
+  const jetzt = new Date();
+  let berlin;
+  try{
+    const t = new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).format(jetzt);
+    const [h, m, s] = t.split(":").map(Number); berlin = h * 3600 + m * 60 + s;
+  }catch(e){ berlin = jetzt.getHours() * 3600 + jetzt.getMinutes() * 60 + jetzt.getSeconds(); }
+  const rest = 86400 - berlin;
+  const p = n => String(n).padStart(2, "0");
+  return p(Math.floor(rest / 3600)) + ":" + p(Math.floor(rest % 3600 / 60)) + ":" + p(rest % 60);
+}
+
+function gkErgebnis(){
+  const w = gkWort(), st = gkStand(), s = gkStatistik();
+  const quote = s.gespielt ? Math.round(s.geloest / s.gespielt * 100) : 0;
+  const mini = st.versuche.map(v => `<div class="gkmr">${gkWerten(v, w.w).map(f => `<i class="${f}"></i>`).join("")}</div>`).join("");
+  const k = w.k || ["", ""];
+  const kText = k[1] && /^[A-ZÄÖÜ]/.test(k[1]) ? `<b>${esc(k[0])}</b>: ${esc(k[1])}` : `<b>${esc(k[0])}</b> ${esc(k[1])}`;
+  app.innerHTML = topbar() + reiter("spiel") + `
+    <div class="gk">
+      <div class="gkkopf"><h1>Günün Kelimesi</h1>${s.serie ? `<span class="gkserie">🔥 ${s.serie}</span>` : ""}</div>
+      <div class="gkwon ${st.geloest ? "" : "verl"}">${st.geloest ? `Aferin, ${st.versuche.length}/${GK_VERSUCHE}` : "Diesmal nicht, yarın tekrar"}</div>
+      <div class="gkmini">${mini}</div>
+      <div class="gkkarte">
+        <div class="gkwort">${esc(gkGross(w.w))}</div>
+        <div class="gksilb">${esc(w.s)} · ${esc(w.de)}</div>
+        <p class="gktext">${esc(w.t)}</p>
+        <div class="gkkult">${kText}</div>
+      </div>
+      <div class="gkstat">
+        <div><b>${s.gespielt}</b><span>Gespielt</span></div>
+        <div><b>${quote}%</b><span>Gelöst</span></div>
+        <div><b>${s.serie}</b><span>Serie</span></div>
+      </div>
+      <button class="cta gkig" id="gkIg">📸 Auf Instagram teilen</button>
+      <button class="cta gkfb" id="gkFb">f&nbsp; Auf Facebook teilen</button>
+      <p class="gkhint" id="gkHint">Markiere ${GK_HANDLE}, der Text wird beim Teilen kopiert</p>
+      <p class="gknext">Neues Wort in <span id="gkUhr">${gkCountdown()}</span></p>
+    </div>`;
+  document.getElementById("chip").onclick = profileSheet;
+  wireReiter();
+  GK_BILD = null;
+  gkBildMachen(st, w, s).then(b => { GK_BILD = b; }).catch(() => {});
+  document.getElementById("gkIg").onclick = () => gkTeilen("instagram");
+  document.getElementById("gkFb").onclick = () => gkTeilen("facebook");
+  const uhr = setInterval(() => {
+    const u = document.getElementById("gkUhr");
+    if(!u){ clearInterval(uhr); return; }
+    u.textContent = gkCountdown();
+    if(gkWort().tag !== w.tag){ clearInterval(uhr); gkScreen(); }
+  }, 1000);
+}
+
+/* Das Bild zum Teilen: Story Format, ohne die Buchstaben */
+function gkBildMachen(st, w, s){
+  return new Promise((ok, fail) => {
+    const c = document.createElement("canvas");
+    c.width = 1080; c.height = 1920;
+    const x = c.getContext("2d");
+    const logo = new Image();
+    const weiter = () => {
+      x.fillStyle = "#fc4847"; x.fillRect(0, 0, 1080, 1920);
+      if(logo.complete && logo.naturalWidth){
+        x.save(); x.beginPath(); x.arc(540, 225, 75, 0, Math.PI * 2); x.clip();
+        x.drawImage(logo, 465, 150, 150, 150); x.restore();
+      }
+      x.fillStyle = "#fff"; x.textAlign = "center";
+      x.font = "800 34px Nunito, sans-serif";
+      x.fillText("G Ü N Ü N   K E L İ M E S İ", 540, 375);
+      x.font = "900 110px Nunito, sans-serif";
+      x.fillText((st.geloest ? st.versuche.length : "X") + "/" + GK_VERSUCHE + (s.serie ? "  🔥" + s.serie : ""), 540, 510);
+      x.font = "800 46px Nunito, sans-serif";
+      const [jj, mm, tt] = w.tag.split("-").map(Number);
+      x.fillText(tt + ". " + MONATE[mm - 1], 540, 600);
+      const rr = (px, py, pw, ph, r) => { x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + pw, py, px + pw, py + ph, r); x.arcTo(px + pw, py + ph, px, py + ph, r); x.arcTo(px, py + ph, px, py, r); x.arcTo(px, py, px + pw, py, r); x.closePath(); };
+      x.fillStyle = "#fff"; rr(178, 675, 724, 815, 44); x.fill();
+      const farbe = { g: "#2f9e5c", y: "#c9931f", n: "#9a9da8" };
+      for(let z = 0; z < GK_VERSUCHE; z++){
+        const f = st.versuche[z] ? gkWerten(st.versuche[z], w.w) : null;
+        for(let i = 0; i < GK_N; i++){
+          const px = 248 + i * 120, py = 731 + z * 120;
+          rr(px, py, 104, 104, 20);
+          if(f){ x.fillStyle = farbe[f[i]]; x.fill(); }
+          else { x.lineWidth = 5; x.strokeStyle = "#e2e4ea"; x.stroke(); }
+        }
+      }
+      x.fillStyle = "#fff"; x.font = "900 50px Nunito, sans-serif";
+      x.fillText("Schaffst du es schneller?", 540, 1595);
+      x.fillStyle = "rgba(0,0,0,.15)"; rr(280, 1637, 520, 76, 38); x.fill();
+      x.fillStyle = "#fff"; x.font = "800 36px Nunito, sans-serif";
+      x.fillText("typisch-tuerkisch.github.io", 540, 1688);
+      x.font = "900 44px Nunito, sans-serif";
+      x.fillText(GK_HANDLE, 540, 1780);
+      try{ c.toBlob(b => b ? ok(b) : fail(), "image/png"); }catch(e){ fail(e); }
+    };
+    logo.onload = weiter; logo.onerror = weiter;
+    logo.src = "img/logo-256.png";
+    (document.fonts && document.fonts.load ? document.fonts.load("900 50px Nunito") : Promise.resolve()).catch(() => {});
+  });
+}
+
+async function gkTeilen(wo){
+  const w = gkWort(), st = gkStand(), s = gkStatistik();
+  const text = gkTeilText(st, w, s);
+  zaehle("spiel-geteilt-" + wo, "Wort des Tages geteilt", true);
+  try{ if(navigator.clipboard) navigator.clipboard.writeText(text); }catch(e){}
+  const hint = document.getElementById("gkHint");
+  let datei = null;
+  try{ if(GK_BILD) datei = new File([GK_BILD], "wort-des-tages.png", { type: "image/png" }); }catch(e){}
+  if(datei && navigator.canShare && navigator.canShare({ files: [datei] })){
+    try{ await navigator.share({ files: [datei], text }); }catch(e){}
+    if(hint) hint.textContent = "Text ist kopiert. Füge ihn als Beschreibung ein und markiere " + GK_HANDLE;
+    return;
+  }
+  if(wo === "facebook"){
+    window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(GK_LINK), "_blank", "noopener");
+    if(hint) hint.textContent = "Text ist kopiert. Füge ihn in deinen Beitrag ein";
+    return;
+  }
+  if(GK_BILD){
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(GK_BILD); a.download = "wort-des-tages.png";
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  if(hint) hint.textContent = "Bild ist gespeichert und der Text kopiert. Lade beides in Instagram hoch";
+}
+
+/* Vom Begrüßungsbildschirm direkt ins Spiel, ganz ohne Profil */
+function gkOhneProfil(){
+  ACTIVE = PROBE_SCHL; S = fresh(); S.tourSeen = true;
+  try{ localStorage.removeItem(AKEY); }catch(e){}
+  klangAn();
+  gkScreen();
 }
 
 /* ---------- Was es Neues gibt ----------
