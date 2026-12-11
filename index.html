@@ -292,18 +292,18 @@ window.addEventListener("appinstalled", function(){
   .gkkopf h1{margin:0;font-size:24px;font-weight:900}
   .gkserie{background:var(--gold-soft);color:var(--gold);font-weight:900;border-radius:999px;padding:5px 12px;font-size:14px}
   .gkunter{color:var(--muted);font-weight:700;font-size:13.5px;margin:4px 0 12px}
-  .gkraster{display:grid;gap:6px;justify-content:center}
-  .gkr{display:grid;grid-template-columns:repeat(5,min(15vw,56px));gap:6px}
-  .gkc{aspect-ratio:1;border:2.5px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(22px,7vw,28px)}
+  .gkraster{display:grid;gap:5px;justify-content:center}
+  .gkr{display:grid;grid-template-columns:repeat(5,min(12.5vw,50px));gap:5px}
+  .gkc{aspect-ratio:1;border:2.5px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(20px,6vw,26px)}
   .gkc.t{border-color:var(--text)}
   .gkc.g,.gkk.g,.gkmr i.g{background:var(--green);border-color:var(--green);color:#fff}
   .gkc.y,.gkk.y,.gkmr i.y{background:var(--gold);border-color:var(--gold);color:#fff}
   .gkc.n,.gkk.n,.gkmr i.n{background:#9a9da8;border-color:#9a9da8;color:#fff}
-  .gkmeld{min-height:20px;text-align:center;color:var(--red-dark);font-weight:800;font-size:13.5px;margin-top:8px}
+  .gkmeld{min-height:18px;text-align:center;color:var(--red-dark);font-weight:800;font-size:13.5px;margin-top:8px}
   .gktipp{background:var(--red-soft);color:var(--red-dark);border-radius:14px;padding:9px 12px;font-size:13.5px;font-weight:700;text-align:center;margin-bottom:6px}
   .gkkb{margin-top:8px}
   .gkkr{display:flex;justify-content:center;gap:4px;margin-top:6px}
-  .gkk{flex:1;max-width:34px;height:48px;border-radius:8px;background:var(--surface-2);font-weight:800;font-size:15px;color:var(--text);padding:0}
+  .gkk{flex:1;max-width:34px;height:46px;border-radius:8px;background:var(--surface-2);font-weight:800;font-size:15px;color:var(--text);padding:0}
   .gkk.weit{max-width:58px;flex:1.6;font-size:12px}
   .gkwon{text-align:center;font-weight:900;font-size:26px;color:var(--green);margin-top:8px}
   .gkwon.verl{color:var(--muted);font-size:20px}
@@ -6312,7 +6312,7 @@ function gkZeichnen(){
   app.innerHTML = topbar() + reiter("spiel") + `
     <div class="gk">
       <div class="gkkopf"><h1>Günün Kelimesi</h1>${s.serie ? `<span class="gkserie">🔥 ${s.serie}</span>` : ""}</div>
-      <p class="gkunter">Das Wort des Tages. Fünf Buchstaben, sechs Versuche, jeden Tag ein neues Wort.</p>
+      <p class="gkunter">Das Wort des Tages. Fünf Buchstaben, sechs Versuche.</p>
       <div class="gkraster">${raster}</div>
       <div class="gkmeld" id="gkMeld">${esc(GK_MELDUNG)}</div>
       ${tipp ? `<div class="gktipp">Tipp: ${esc(w.tip)}</div>` : ""}
