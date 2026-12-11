@@ -6279,7 +6279,7 @@ function gkZeile(wort, farben, aktiv){
   const b = gkBuchst(wort);
   let h = "";
   for(let i = 0; i < GK_N; i++){
-    const f = farben ? farben[i] : (aktiv && b[i] ? "t" : "");
+    const f = farben ? farben[i] : (aktiv && i === 0 && b[i] ? "g" : (aktiv && b[i] ? "t" : ""));
     h += `<div class="gkc ${f}">${esc(b[i] || "")}</div>`;
   }
   return `<div class="gkr">${h}</div>`;
@@ -6300,19 +6300,23 @@ function gkTasten(st, w){
   ).join("")}</div>`;
 }
 
+/* Der erste Buchstabe ist immer vorgegeben, damit auch Anfänger einen Einstieg haben */
+function gkErster(){ return gkBuchst(gkWort().w)[0]; }
+
 function gkZeichnen(){
   const w = gkWort(), st = gkStand(), s = gkStatistik();
+  if(!st.fertig && gkBuchst(GK_EINGABE)[0] !== gkErster()) GK_EINGABE = gkErster();
   let raster = "";
   for(let z = 0; z < GK_VERSUCHE; z++){
     if(z < st.versuche.length) raster += gkZeile(st.versuche[z], gkWerten(st.versuche[z], w.w));
     else if(z === st.versuche.length) raster += gkZeile(GK_EINGABE, null, true);
     else raster += gkZeile("", null);
   }
-  const tipp = st.versuche.length >= 3;
+  const tipp = st.versuche.length >= 2;
   app.innerHTML = topbar() + reiter("spiel") + `
     <div class="gk">
       <div class="gkkopf"><h1>Günün Kelimesi</h1>${s.serie ? `<span class="gkserie">🔥 ${s.serie}</span>` : ""}</div>
-      <p class="gkunter">Das Wort des Tages. Fünf Buchstaben, sechs Versuche.</p>
+      <p class="gkunter">Das Wort des Tages. Der erste Buchstabe ist schon da, sechs Versuche.</p>
       <div class="gkraster">${raster}</div>
       <div class="gkmeld" id="gkMeld">${esc(GK_MELDUNG)}</div>
       ${tipp ? `<div class="gktipp">Tipp: ${esc(w.tip)}</div>` : ""}
@@ -6327,7 +6331,7 @@ function gkZeichnen(){
 function gkTaste(k){
   const st = gkStand();
   if(st.fertig) return;
-  if(k === "DEL"){ GK_EINGABE = gkBuchst(GK_EINGABE).slice(0, -1).join(""); return gkZeichnen(); }
+  if(k === "DEL"){ const b = gkBuchst(GK_EINGABE); if(b.length > 1) GK_EINGABE = b.slice(0, -1).join(""); return gkZeichnen(); }
   if(k === "ENTER"){
     if(gkBuchst(GK_EINGABE).length < GK_N){ GK_MELDUNG = "Noch nicht fünf Buchstaben"; return gkZeichnen(); }
     const w = gkWort();
