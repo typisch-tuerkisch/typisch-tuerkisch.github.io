@@ -2320,7 +2320,7 @@ const POOL = [
   return out;
 });
 
-const BUILD = "12.11.2026";
+const BUILD = "11.12.2026";
 
 /* Besucherzähler: GoatCounter, ohne Cookies und ohne fremdes Skript.
    Es wird nur gezählt, dass die App geöffnet oder eine Lektion begonnen wurde.
@@ -3647,7 +3647,7 @@ function rechtScreen(seite){
     <div class="sec"><h3>Kurz gesagt</h3>
       <p class="tw">Das Wichtigste in drei Sätzen</p>
       <p>Solange du kein Konto anlegst, bleibt dein Fortschritt allein im Speicher deines Browsers.
-      Wir zählen nur, wie oft die App geöffnet und eine Lektion begonnen wird, ohne Cookies
+      Wir zählen nur, wie oft die App geöffnet, eine Lektion begonnen und der Hinweis zum Konto angetippt wird, ohne Cookies
       und ohne dich wiederzuerkennen.
       Erst wenn du dich für ein Konto entscheidest, werden E-Mail, Passwort und Lernfortschritt
       auf einem Server gespeichert, damit du auf einem anderen Gerät weiterlernen kannst.</p></div>
@@ -3673,7 +3673,7 @@ function rechtScreen(seite){
       <p class="tw">Wie viele kommen, nicht wer</p>
       <p>Um zu sehen, wie viele Menschen die App nutzen, verwenden wir GoatCounter,
       einen Dienst mit Sitz in den Niederlanden, der in der Europäischen Union betrieben wird.
-      Beim Öffnen der App und beim Beginn einer Lektion schickt dein Browser eine kurze Meldung dorthin.
+      Beim Öffnen der App, beim Beginn einer Lektion und beim Antippen des Kontohinweises schickt dein Browser eine kurze Meldung dorthin.
       Sie enthält den aufgerufenen Bereich, die Seite, von der du kommst,
       Bildschirmgröße, Browser, Betriebssystem und das ungefähre Land.</p>
       <p>Deine IP-Adresse wird dabei nur kurz zum Zählen verwendet und nicht gespeichert.
@@ -6103,6 +6103,7 @@ function finish(){
   const total = L.right + L.wrong;
   const acc = total ? Math.round(L.right/total*100) : 100;
   const instFin = instNachLektion();
+  const kontoN = instFin ? 0 : kontoHinweisNachLektion();
 
   app.innerHTML = `<div class="result jubel">
     ${mascot("happy")}
@@ -6117,12 +6118,16 @@ function finish(){
   <div class="foot">
     ${instFin ? `<button class="cta inst-cta" id="instGo">${instMoeglich() ? "App installieren" : "App aufs Handy legen"}</button>
     <p class="inst-hint">Dann findest du sie morgen wieder</p>` : ""}
-    <button class="cta${instFin ? " ghost" : ""}" id="cont">${probeLocked(L.idx+1) ? "Weiter geht es mit einem Profil" : "Weiter"}</button>
+    ${kontoN ? `<p class="inst-hint" style="margin-bottom:10px">Schon ${kontoN} Lektionen geschafft. Dein Fortschritt liegt bisher nur auf diesem Gerät. Mit einem kostenlosen Konto geht nichts verloren, auch wenn du das Handy wechselst, und du lernst überall weiter.</p>
+    <button class="cta inst-cta" id="kontoGo">Fortschritt sichern, kostenlos</button>` : ""}
+    <button class="cta${(instFin || kontoN) ? " ghost" : ""}" id="cont">${probeLocked(L.idx+1) ? "Weiter geht es mit einem Profil" : "Weiter"}</button>
     ${(L.falsch && L.falsch.length) ? `<button class="cta ghost" id="fehler">Die ${L.falsch.length} Fehler gleich noch einmal</button>` : ""}
     ${(FLAT[L.idx+1] && !probeLocked(L.idx+1)) ? `<button class="cta ghost" id="nextles">Direkt zur nächsten Lektion</button>` : ""}
   </div>`;
   const fl = (L.falsch || []).slice(), ni = L.idx + 1;
   instBinden();
+  const kg = document.getElementById("kontoGo");
+  if(kg) kg.onclick = () => { zaehle("konto-hinweis", "Kontohinweis angetippt", true); kontoScreen("neu"); };
   document.getElementById("cont").onclick = probeLocked(ni) ? probeEnde : home;
   const fb2 = document.getElementById("fehler");
   if(fb2) fb2.onclick = () => startFehler(fl, "");
@@ -6330,6 +6335,21 @@ function instStreifen(){
     </div>`;
   }
   return "";
+}
+
+/* Wer ein Profil nur auf diesem Geraet hat, wird nach der 3., 10. und
+   25. Lektion einmal an ein Konto erinnert. Jede Stufe nur einmal. */
+const KONTO_STUFEN = [3, 10, 25];
+function kontoHinweisNachLektion(){
+  if(KONTO || !ACTIVE || String(ACTIVE).indexOf("cloud_") === 0) return 0;
+  const n = (S && S.done) ? S.done.length : 0;
+  if(!KONTO_STUFEN.includes(n)) return 0;
+  try{
+    const g = JSON.parse(localStorage.getItem("tt_konto_hinweis") || "[]");
+    if(g.includes(n)) return 0;
+    g.push(n); localStorage.setItem("tt_konto_hinweis", JSON.stringify(g));
+  }catch(e){ return 0; }
+  return n;
 }
 
 /* Nach der ersten Lektion einmal fragen, da ist die Laune am besten. */
