@@ -6981,7 +6981,7 @@ function bmEnde(st){
   if(phase === "teilen"){
     let bild = null;
     bmBildMachen(st).then(b => { bild = b; }).catch(() => {});
-    const text = `Ich habe die Kelime Bulmaca bei ${GK_HANDLE} gelöst, ${alle} türkische Wörter und ${puan} Puan 🍵 Schaffst du das auch? ${GK_LINK}`;
+    const text = `Ich habe alle ${alle} türkischen Wörter in der Kelime Bulmaca bei ${GK_HANDLE} gefunden, ${puan} Puan 🍵 Findest du sie auch? ${GK_LINK}`;
     g("bmIg").onclick = () => bmTeilen("instagram", bild, text);
     g("bmFb").onclick = () => bmTeilen("facebook", bild, text);
     g("bmNeu").onclick = () => { zaehle("bulmaca-neu", "Neue Bulmaca", true); bmNeu(st.nr + 1); bmScreen(); };
@@ -6992,28 +6992,54 @@ function bmBildMachen(st){
   return new Promise((ok, fail) => {
     const c = document.createElement("canvas"); c.width = 1080; c.height = 1920;
     const x = c.getContext("2d");
-    const logo = new Image(), cay = new Image();
-    let n = 0;
+    const logo = new Image();
+    const rr = (px, py, pw, ph, r) => { x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + pw, py, px + pw, py + ph, r); x.arcTo(px + pw, py + ph, px, py + ph, r); x.arcTo(px, py + ph, px, py, r); x.arcTo(px, py, px + pw, py, r); x.closePath(); };
     const weiter = () => {
-      if(++n < 2) return;
+      const alle = st.worte.length;
       x.fillStyle = "#fc4847"; x.fillRect(0, 0, 1080, 1920);
-      if(logo.naturalWidth){ x.save(); x.beginPath(); x.arc(540, 225, 75, 0, Math.PI * 2); x.clip(); x.drawImage(logo, 465, 150, 150, 150); x.restore(); }
-      x.fillStyle = "#fff"; x.textAlign = "center";
-      x.font = "800 34px Nunito, sans-serif"; x.fillText("K E L İ M E   B U L M A C A", 540, 375);
-      x.font = "900 96px Nunito, sans-serif"; x.fillText("Geschafft", 540, 490);
-      x.beginPath(); x.arc(540, 820, 250, 0, Math.PI * 2); x.fillStyle = "#fff"; x.fill();
-      if(cay.naturalWidth) x.drawImage(cay, 400, 640, 280, 332);
-      x.fillStyle = "#fff"; x.font = "900 120px Nunito, sans-serif"; x.fillText((st.puan || 0) + " Puan", 540, 1230);
-      x.font = "800 54px Nunito, sans-serif"; x.fillText(st.worte.length + " türkische Wörter", 540, 1320);
-      x.font = "900 50px Nunito, sans-serif"; x.fillText("Schaffst du das auch?", 540, 1500);
-      x.fillStyle = "rgba(0,0,0,.15)"; x.beginPath(); x.roundRect ? x.roundRect(280, 1560, 520, 76, 38) : x.rect(280, 1560, 520, 76); x.fill();
-      x.fillStyle = "#fff"; x.font = "800 36px Nunito, sans-serif"; x.fillText("typisch-tuerkisch.github.io", 540, 1611);
-      x.font = "900 44px Nunito, sans-serif"; x.fillText(GK_HANDLE, 540, 1720);
+      if(logo.naturalWidth){ x.save(); x.beginPath(); x.arc(170, 150, 62, 0, Math.PI * 2); x.clip(); x.drawImage(logo, 108, 88, 124, 124); x.restore(); }
+      x.fillStyle = "#fff"; x.textAlign = "left";
+      x.font = "800 30px Nunito, sans-serif"; x.fillText("T Y P I S C H   T Ü R K I S C H", 260, 130);
+      x.font = "900 54px Nunito, sans-serif"; x.fillText("Kelime Bulmaca", 260, 190);
+      x.textAlign = "center";
+      x.font = "900 76px Nunito, sans-serif";
+      x.fillText("Ich habe alle " + alle, 540, 330);
+      x.fillText("Wörter gefunden ✓", 540, 420);
+      /* das gelöste Brett */
+      const B = 860, y0 = 470;
+      const zelle = Math.floor((B - 40 - (st.b - 1) * 6) / Math.max(st.b, st.h));
+      const bw = st.b * zelle + (st.b - 1) * 6 + 40, bh = st.h * zelle + (st.h - 1) * 6 + 40;
+      const bx = (1080 - bw) / 2;
+      x.fillStyle = "#1f2a44"; rr(bx - 14, y0 - 14, bw + 28, bh + 28, 30); x.fill();
+      x.fillStyle = "#e8963f"; rr(bx, y0, bw, bh, 18); x.fill();
+      const belegt = new Set();
+      st.worte.forEach(w => bmZellen(w).forEach(z => belegt.add(z.r + "," + z.c)));
+      for(let r = 0; r < st.h; r++) for(let cc = 0; cc < st.b; cc++){
+        const px = bx + 20 + cc * (zelle + 6), py = y0 + 20 + r * (zelle + 6), key = r + "," + cc;
+        if(!belegt.has(key)){ x.fillStyle = "#f3a54a"; rr(px, py, zelle, zelle, 8); x.fill(); continue; }
+        const ch = st.fest[key] || "";
+        x.fillStyle = "#b8925a"; rr(px, py + 4, zelle, zelle, 10); x.fill();
+        const g = x.createLinearGradient(0, py, 0, py + zelle); g.addColorStop(0, "#fbecd0"); g.addColorStop(1, "#e9cf9c");
+        x.fillStyle = g; rr(px, py, zelle, zelle, 10); x.fill();
+        x.fillStyle = "#3b2a14"; x.font = `900 ${Math.round(zelle * 0.6)}px Nunito, sans-serif`;
+        x.fillText(ch, px + zelle / 2, py + zelle * 0.72);
+        x.font = `800 ${Math.round(zelle * 0.22)}px Nunito, sans-serif`; x.textAlign = "right";
+        x.fillText(String(BM_PUNKTE[ch] || 1), px + zelle - 6, py + zelle - 6); x.textAlign = "center";
+      }
+      const yU = y0 + bh + 30;
+      x.fillStyle = "#fff"; rr(340, yU + 20, 400, 96, 48); x.fill();
+      x.fillStyle = "#d6322f"; x.font = "900 54px Nunito, sans-serif"; x.fillText((st.puan || 0) + " Puan", 540, yU + 87);
+      x.fillStyle = "#fff"; x.font = "900 64px Nunito, sans-serif"; x.fillText("Findest du sie auch?", 540, yU + 205);
+      x.font = "700 36px Nunito, sans-serif";
+      x.fillText("Türkisches Kreuzworträtsel mit Buchstabensteinen,", 540, yU + 266);
+      x.fillText("immer neue Wörter, kostenlos", 540, yU + 312);
+      x.fillStyle = "rgba(0,0,0,.15)"; rr(280, yU + 350, 520, 72, 36); x.fill();
+      x.fillStyle = "#fff"; x.font = "800 36px Nunito, sans-serif"; x.fillText("typisch-tuerkisch.github.io", 540, yU + 398);
+      x.font = "900 44px Nunito, sans-serif"; x.fillText(GK_HANDLE, 540, yU + 480);
       try{ c.toBlob(b => b ? ok(b) : fail(), "image/png"); }catch(e){ fail(e); }
     };
-    logo.onload = logo.onerror = weiter; cay.onload = cay.onerror = weiter;
+    logo.onload = logo.onerror = weiter;
     logo.src = "img/logo-256.png";
-    cay.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(BM_CAY.replace('<svg class="bmcay"', '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="190"'));
   });
 }
 
