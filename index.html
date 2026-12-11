@@ -336,6 +336,28 @@ window.addEventListener("appinstalled", function(){
   .gkok,.gkno,.gkleer{width:22px;font-size:21px;font-weight:900;text-align:center}
   .gkok{color:var(--green)}.gkno{color:var(--red)}
   .gkzeile.falsch .gkc{background:#c9ccd4;border-color:#c9ccd4}
+  .bm .gkband{margin-top:6px}
+  .bmbrett{max-height:calc(100svh - 430px);min-height:220px;overflow:auto;border-radius:14px;background:var(--surface);padding:8px;border:1px solid var(--line)}
+  .bmgitter{display:grid;gap:3px;justify-content:center;width:max-content;margin:0 auto}
+  .bmz{position:relative;border-radius:7px;background:#fff;border:2px solid var(--line);font-weight:900;color:#3b2a14;padding:0;display:flex;align-items:center;justify-content:center;line-height:1}
+  .bmz i{position:absolute;top:0;left:2px;font-size:9px;font-style:normal;font-weight:800;color:#8a6a3a}
+  .bmz.gelegt{background:linear-gradient(#f8e7c6,#e9cf9c);border-color:#d9b47a}
+  .bmz.fest{background:linear-gradient(#d6f0df,#b8e2c7);border-color:#8fd0a8;color:#1d6b3e}
+  .bmz.akt{border-color:var(--nazar);box-shadow:0 0 0 2px #1d7fc055}
+  .bmz.akt:not(.fest):not(.gelegt){background:#eef6fc}
+  .bmhin{margin-top:10px;background:#eef6fc;border-radius:12px;padding:8px 12px;font-weight:800;font-size:14px;color:#14608f;min-height:38px}
+  .bmhin b{color:var(--text)}
+  .bmhin span{display:block;font-size:12.5px;color:var(--muted)}
+  .bmleiste{margin-top:10px;background:linear-gradient(#b5302d,#8f2321);border-radius:14px;padding:10px 8px 13px;display:flex;flex-wrap:wrap;justify-content:center;gap:7px;box-shadow:0 4px 0 #6b1917}
+  .bms{width:40px;height:44px;border-radius:8px;background:linear-gradient(#f8e7c6,#e9cf9c);box-shadow:0 3px 0 #b8925a;font-weight:900;font-size:22px;color:#3b2a14;padding:0}
+  .bms:disabled{opacity:.18;box-shadow:none}
+  .bmakt{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:10px}
+  .bmakt button{background:none;font-weight:800;font-size:13px;color:var(--nazar);padding:4px}
+  .bmliste{margin-top:12px;display:flex;flex-direction:column;gap:4px}
+  .bml{text-align:left;background:var(--surface);border-radius:10px;padding:7px 10px;font-size:13.5px;font-weight:700;color:var(--text)}
+  .bml b{color:var(--muted);display:inline-block;min-width:34px}
+  .bml.an{background:#eef6fc}
+  .bml.ok{color:var(--muted)}.bml.ok span{color:var(--green);font-weight:900}
   .gklink{display:inline-flex;align-items:center;gap:6px}
   .themerow.zu{opacity:1}
   .themerow.zu b{color:var(--muted)}
@@ -6345,7 +6367,7 @@ function gkVorgabe(){
 }
 
 function gkZeichnen(){
-  if(GK_MODUS === "ueb") return gkBrett();
+  if(GK_MODUS === "ueb") return bmScreen();
   const { w, st } = gkRunde(), s = gkStatistik(), ueb = GK_MODUS === "ueb";
   if(st.fertig) return ueb ? gkUebErgebnis() : gkErgebnis();
   const vor = gkVorgabe(), nVor = gkBuchst(vor).length;
@@ -6362,7 +6384,7 @@ function gkZeichnen(){
     ? `<button class="gkband" id="gkBand">${tag.fertig
         ? `Wort des Tages ${tag.geloest ? "gelöst ✓" : "vorbei"}, Ergebnis ansehen`
         : "Zum Wort des Tages"}</button>`
-    : `<button class="gkband" id="gkBand">Lieber erst üben, ohne Wertung</button>`;
+    : `<button class="gkband" id="gkBand">Lieber erst Kelime Bulmaca spielen</button>`;
   const us = gkUebStat();
   app.innerHTML = topbar() + reiter("spiel") + `
     <div class="gk">
@@ -6384,7 +6406,12 @@ function gkZeichnen(){
 }
 
 function gkTaste(k){
-  if(GK_MODUS === "ueb") return gkBrettTaste(k);
+  if(GK_MODUS === "ueb"){
+    const st = bmStand(), x = st.worte[st.aktiv];
+    if(k === "DEL"){ if(x){ const f = bmZellen(x).filter(z => st.eingabe[z.r + "," + z.c]); if(f.length){ delete st.eingabe[f[f.length - 1].r + "," + f[f.length - 1].c]; gkSpeichern("tt_gk_bulmaca", st); bmScreen(); } } return; }
+    if(k !== "ENTER") bmLegen(st, k);
+    return;
+  }
   const { w, st } = gkRunde(), ueb = GK_MODUS === "ueb";
   if(st.fertig) return;
   if(k === "DEL"){ const b = gkBuchst(GK_EINGABE); if(b.length > gkBuchst(gkVorgabe()).length) GK_EINGABE = b.slice(0, -1).join(""); return gkZeichnen(); }
@@ -6538,9 +6565,256 @@ function gkBrettTaste(k){
   gkBrett();
 }
 
+/* ---------- KELİME BULMACA ----------
+   Ein Kreuzworträtsel mit 30 Wörtern aus den Lektionen. Die Buchstaben
+   liegen als Steine auf einer Leiste, ein Wort ist zum Start schon gelegt.
+   Ist ein Wort voll, wird sofort geprüft. Fertig, dann kommt ein neues Rätsel. */
+
+const BM_POOL = [["çay", "Tee"], ["peynir", "Käse"], ["bir", "eins"], ["iki", "zwei"], ["dört", "vier"], ["beş", "fünf"], ["altı", "sechs"], ["yedi", "sieben"], ["sekiz", "acht"], ["yüz", "hundert"], ["bin", "tausend"], ["yarım", "halb"], ["çeyrek", "Viertel"], ["mavi", "blau"], ["yeşil", "grün"], ["sarı", "gelb"], ["siyah", "schwarz"], ["beyaz", "weiß"], ["mor", "lila"], ["pembe", "rosa"], ["gri", "grau"], ["salı", "Dienstag"], ["cuma", "Freitag"], ["ocak", "Januar"], ["şubat", "Februar"], ["mart", "März"], ["nisan", "April"], ["mayıs", "Mai"], ["temmuz", "Juli"], ["eylül", "September"], ["ekim", "Oktober"], ["kasım", "November"], ["aralık", "Dezember"], ["yaz", "Sommer"], ["kış", "Winter"], ["saat", "Uhr"], ["dakika", "Minute"], ["saniye", "Sekunde"], ["zeytin", "Olive"], ["bal", "Honig"], ["sıcak", "heiß"], ["menü", "Speisekarte"], ["garson", "Kellner"], ["taze", "frisch"], ["abla", "große Schwester"], ["yenge", "Schwägerin"], ["abi", "großer Bruder"], ["amca", "Onkel"], ["usta", "Meister"], ["şahane", "fantastisch"], ["müthiş", "großartig"], ["hüzün", "sanfte Melancholie"], ["vefa", "Treue"], ["kısmet", "Schicksalsfügung"], ["yürek", "Mut, Herz"], ["ruh", "Geist, Seele"], ["sağ", "rechts"], ["sol", "links"], ["düz", "geradeaus"], ["geri", "zurück"], ["oda", "Zimmer"], ["bavul", "Koffer"], ["kat", "Etage"], ["oruç", "das Fasten"], ["iftar", "Fastenbrechen am Abend"], ["hurma", "Dattel"], ["bayrak", "Fahne"], ["tören", "Zeremonie"], ["lütfen", "Bitte"], ["evet", "Ja"], ["belki", "Vielleicht"], ["tekrar", "noch einmal"], ["sen", "du"], ["biz", "wir"], ["anne", "Mutter"], ["baba", "Vater"], ["kardeş", "Geschwister"], ["oğul", "Sohn"], ["kız", "Tochter, Mädchen"], ["aile", "Familie"], ["çocuk", "Kind"], ["kadın", "Frau"], ["adam", "Mann"], ["insan", "Mensch"], ["isim", "Name"], ["yaş", "Alter"], ["bugün", "heute"], ["yarın", "morgen"], ["dün", "gestern"], ["sonra", "später"], ["hiç", "nie"], ["doğru", "richtig"], ["yanlış", "falsch"], ["vermek", "geben"], ["almak", "nehmen"], ["görmek", "sehen"], ["duymak", "hören"], ["sormak", "fragen"], ["okumak", "lesen"], ["yazmak", "schreiben"], ["açmak", "öffnen"], ["adres", "Adresse"], ["davet", "Einladung"], ["ikram", "Bewirtung"], ["yardım", "Hilfe"], ["sağlık", "Gesundheit"], ["hasta", "krank"], ["doktor", "Arzt"], ["ilaç", "Medikament"], ["uyumak", "schlafen"], ["yorgun", "müde"], ["mutlu", "glücklich"], ["üzgün", "traurig"], ["kızgın", "wütend"], ["rahat", "entspannt"], ["iyi", "gut"], ["kötü", "schlecht"], ["büyük", "groß"], ["küçük", "klein"], ["yeni", "neu"], ["eski", "alt"], ["soğuk", "kalt"], ["zor", "schwer"], ["hızlı", "schnell"], ["çok", "viel, sehr"], ["biraz", "ein bisschen"], ["bazen", "manchmal"], ["tabii", "natürlich"], ["neden", "warum"], ["çünkü", "weil"], ["ama", "aber"], ["dede", "Großvater"], ["nine", "Oma"], ["torun", "Enkelkind"], ["yeğen", "Neffe oder Nichte"], ["kuzen", "Cousin"], ["hala", "Tante väterlicherseits"], ["akraba", "Verwandtschaft"], ["bayram", "Fest"], ["nişan", "Verlobung"], ["hediye", "Geschenk"], ["taziye", "Beileid"], ["cenaze", "Beerdigung"], ["salon", "Wohnzimmer"], ["mutfak", "Küche"], ["bahçe", "Garten"], ["balkon", "Balkon"], ["kapı", "Tür"], ["halı", "Teppich"], ["terlik", "Hausschuhe"], ["tepsi", "Tablett"], ["öpmek", "küssen"], ["süt", "Milch"], ["bardak", "Glas"], ["fincan", "Tasse"], ["tabak", "Teller"], ["çatal", "Gabel"], ["bıçak", "Messer"], ["kaşık", "Löffel"], ["peçete", "Serviette"], ["reçel", "Marmelade"], ["salata", "Salat"], ["kebap", "Kebab"], ["balık", "Fisch"], ["tavuk", "Hähnchen"], ["sebze", "Gemüse"], ["meyve", "Obst"], ["elma", "Apfel"], ["üzüm", "Traube"], ["karpuz", "Wassermelone"], ["acı", "scharf"], ["tuzlu", "salzig"], ["ekşi", "sauer"], ["hesap", "Rechnung"], ["para", "Geld"], ["pahalı", "teuer"], ["ucuz", "billig"], ["market", "Supermarkt"], ["dükkan", "Laden"], ["sarma", "gefüllte Weinblätter"], ["yoğurt", "Joghurt"], ["kaymak", "Rahm"], ["helva", "Helva"], ["sucuk", "würzige Knoblauchwurst"], ["midye", "Muschel"], ["kumpir", "gefüllte Ofenkartoffel"], ["turşu", "eingelegtes Gemüse"], ["soğan", "Zwiebel"], ["biber", "Paprika"], ["acısız", "ohne scharf"], ["etsiz", "ohne Fleisch"], ["nefis", "köstlich"], ["kart", "Karte"], ["nakit", "bar"], ["fiş", "Kassenbon"], ["kasa", "Kasse"], ["poşet", "Tüte"], ["fırın", "Bäckerei"], ["kasap", "Metzgerei"], ["manav", "Gemüsehändler"], ["kilo", "Kilo"], ["tane", "Stück beim Zählen"], ["adet", "Anzahl"], ["gram", "Gramm"], ["şişe", "Flasche"], ["kutu", "Dose"], ["paket", "Packung"], ["dilim", "Scheibe"], ["okul", "Schule"], ["araba", "Auto"], ["kitap", "Buch"], ["nerede", "wo"], ["nereye", "wohin"], ["nasıl", "wie"], ["burada", "hier"], ["içinde", "drinnen"], ["önünde", "vor"], ["kalp", "Herz als Organ"], ["can", "Seele, Leben"], ["sevmek", "lieben"], ["hasret", "schmerzliche Sehnsucht"], ["keder", "Kummer"], ["gülmek", "lachen"], ["sevinç", "Freude"], ["umut", "Hoffnung"], ["korku", "Angst"], ["gurur", "Stolz"], ["hatıra", "Erinnerung"], ["dost", "enger Freund"], ["güven", "Vertrauen"], ["saygı", "Respekt"], ["sohbet", "Gespräch"], ["samimi", "aufrichtig"], ["kırgın", "gekränkt"], ["yalnız", "allein"], ["kader", "Schicksal"], ["dua", "Gebet"], ["sakin", "ruhig"], ["emek", "Mühe"], ["vicdan", "Gewissen"], ["candan", "herzlich"], ["endişe", "Sorge"], ["kaygı", "Besorgnis"], ["öfke", "Zorn"], ["nefret", "Hass"], ["mutsuz", "unglücklich"], ["umutlu", "hoffnungsvoll"], ["emin", "sicher"], ["memnun", "zufrieden"], ["heves", "Lust, Elan"], ["ilgi", "Zuwendung"], ["destek", "Unterstützung"], ["dürüst", "ehrlich"], ["cömert", "großzügig"], ["cimri", "geizig"], ["nazik", "höflich"], ["kaba", "grob"], ["adalet", "Gerechtigkeit"], ["hak", "Recht, Anspruch"], ["yol", "Weg"], ["sokak", "Straße, Gasse"], ["cadde", "Hauptstraße"], ["meydan", "Platz"], ["şehir", "Stadt"], ["köy", "Dorf"], ["otel", "Hotel"], ["çanta", "Tasche"], ["bilet", "Ticket"], ["uçak", "Flugzeug"], ["otobüs", "Bus"], ["dolmuş", "Sammeltaxi"], ["taksi", "Taxi"], ["tren", "Zug"], ["durak", "Haltestelle"], ["gar", "Bahnhof"], ["iskele", "Anlegestelle"], ["yolcu", "Reisender"], ["şoför", "Fahrer"], ["gitmek", "fahren"], ["gelmek", "kommen"], ["varmak", "ankommen"], ["inmek", "aussteigen"], ["binmek", "einsteigen"], ["geç", "spät"], ["erken", "früh"], ["gün", "Tag"], ["hafta", "Woche"], ["yıl", "Jahr"], ["ileri", "vorwärts"], ["yakın", "nah"], ["uzak", "weit"], ["eczane", "Apotheke"], ["polis", "Polizei"], ["müze", "Museum"], ["cami", "Moschee"], ["kale", "Burg"], ["plaj", "Strand"], ["dağ", "Berg"], ["göl", "See"], ["nehir", "Fluss"], ["orman", "Wald"], ["hava", "Wetter"], ["güneş", "Sonne"], ["yağmur", "Regen"], ["kar", "Schnee"], ["rüzgar", "Wind"], ["onay", "Bestätigung"], ["iptal", "Stornierung"], ["kalkış", "Abfahrt"], ["kimlik", "Ausweis"], ["vize", "Visum"], ["gümrük", "Zoll"], ["valiz", "großer Reisekoffer"], ["uçuş", "Flug"], ["koltuk", "Sitzplatz"], ["havuz", "Pool"], ["havlu", "Handtuch"], ["derece", "Grad"], ["gölge", "Schatten"], ["acil", "dringend"], ["ağrı", "Schmerz"], ["ateş", "Fieber"], ["şarj", "Akku"], ["priz", "Steckdose"], ["şifre", "Passwort"], ["döviz", "Devisen"], ["bahşiş", "Trinkgeld"], ["sıfır", "Null"], ["dokuz", "neun"], ["yirmi", "zwanzig"], ["otuz", "dreißig"], ["kırk", "vierzig"], ["elli", "fünfzig"], ["altmış", "sechzig"], ["yetmiş", "siebzig"], ["seksen", "achtzig"], ["doksan", "neunzig"], ["milyon", "Million"], ["ikinci", "zweiter"], ["üçüncü", "dritter"], ["onuncu", "zehnter"], ["çift", "Paar, gerade"], ["sayı", "Zahl"], ["rakam", "Ziffer"], ["toplam", "Summe"], ["birkaç", "ein paar"], ["hepsi", "alle"], ["numara", "Nummer"], ["sıra", "Reihenfolge"], ["düzine", "Dutzend"], ["renk", "Farbe"], ["gümüş", "silbern"], ["açık", "hell"], ["koyu", "dunkel"], ["parlak", "glänzend"], ["renkli", "bunt"], ["soluk", "blass"], ["canlı", "kräftig"], ["boya", "Farbe zum Streichen"], ["izin", "Urlaubstag"], ["mevsim", "Jahreszeit"], ["takvim", "Kalender"], ["yazın", "im Sommer"], ["kışın", "im Winter"], ["aylık", "monatlich"], ["yıllık", "jährlich"], ["hasat", "Ernte"], ["hemen", "sofort"], ["önce", "vorher"], ["süre", "Dauer"], ["alarm", "Wecker"], ["kurban", "Opfer"], ["tatil", "Ferien"], ["hacı", "Pilger"], ["hac", "Pilgerfahrt"], ["mesafe", "Abstand"], ["kanka", "Kumpel"], ["mert", "aufrecht und ehrlich"], ["hadi", "los"], ["aman", "ach herrje"], ["valla", "wirklich"], ["efsane", "legendär"], ["kıyak", "klasse"], ["ayıp", "das gehört sich nicht"]];
+const BM_ZIEL = 30, BM_BREITE = 11, BM_HOEHE = 22;
+const BM_EXTRA = "AEİKLMNRSTUYBDOÇŞ";
+
+function bmRng(seed){
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+function bmMischen(arr, rnd){ for(let i = arr.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+
+/* Rätsel bauen: jedes neue Wort muss mindestens ein liegendes kreuzen */
+function bmBauen(seed){
+  let bestes = null;
+  for(let versuch = 0; versuch < 12; versuch++){
+    const rnd = bmRng(seed + versuch * 7919);
+    const pool = bmMischen(BM_POOL.slice(), rnd);
+    const zellen = new Map(), worte = [];
+    let minR = 0, maxR = 0, minC = 0, maxC = 0;
+    const k = (r, c) => r + "," + c;
+    const da = (r, c) => zellen.get(k(r, c));
+    const legen = (w, de, r, c, d) => {
+      const b = gkBuchst(w);
+      b.forEach((ch, i) => {
+        const rr = r + (d ? i : 0), cc = c + (d ? 0 : i), z = da(rr, cc);
+        if(z) z.dirs.push(d); else zellen.set(k(rr, cc), { ch, dirs: [d] });
+        minR = Math.min(minR, rr); maxR = Math.max(maxR, rr); minC = Math.min(minC, cc); maxC = Math.max(maxC, cc);
+      });
+      worte.push({ w, de, r, c, d, n: b.length });
+    };
+    const start = pool.find(p => Array.from(p[0]).length === 6) || pool[0];
+    legen(start[0], start[1], 0, 0, 0);
+    const benutzt = new Set([start[0]]);
+    let runde = 0;
+    while(worte.length < BM_ZIEL && runde < 12){
+      let neu = 0;
+      for(const [w, de] of pool){
+        if(worte.length >= BM_ZIEL) break;
+        if(benutzt.has(w)) continue;
+        const b = gkBuchst(w), L = b.length;
+        let wahl = null, wahlWert = -1;
+        for(const [key, z] of zellen){
+          const [zr, zc] = key.split(",").map(Number);
+          for(let i = 0; i < L; i++){
+            if(b[i] !== z.ch) continue;
+            for(const d of [0, 1]){
+              if(z.dirs.includes(d)) continue;
+              const r0 = zr - (d ? i : 0), c0 = zc - (d ? 0 : i);
+              const r1 = r0 + (d ? L - 1 : 0), c1 = c0 + (d ? 0 : L - 1);
+              if(Math.max(maxC, c1) - Math.min(minC, c0) + 1 > BM_BREITE) continue;
+              if(Math.max(maxR, r1) - Math.min(minR, r0) + 1 > BM_HOEHE) continue;
+              if(da(r0 - (d ? 1 : 0), c0 - (d ? 0 : 1)) || da(r1 + (d ? 1 : 0), c1 + (d ? 0 : 1))) continue;
+              let ok = true, kreuz = 0;
+              for(let j = 0; j < L && ok; j++){
+                const rr = r0 + (d ? j : 0), cc = c0 + (d ? 0 : j), y = da(rr, cc);
+                if(y){
+                  if(y.ch !== b[j] || y.dirs.includes(d)) ok = false; else kreuz++;
+                } else {
+                  const n1 = d ? da(rr, cc - 1) : da(rr - 1, cc), n2 = d ? da(rr, cc + 1) : da(rr + 1, cc);
+                  if(n1 || n2) ok = false;
+                }
+              }
+              if(!ok || !kreuz) continue;
+              const wachs = (Math.max(maxR, r1) - Math.min(minR, r0)) - (maxR - minR) + (Math.max(maxC, c1) - Math.min(minC, c0)) - (maxC - minC);
+              const wert = kreuz * 10 - wachs * 3 + rnd() * 4;
+              if(wert > wahlWert){ wahlWert = wert; wahl = [r0, c0, d]; }
+            }
+          }
+        }
+        if(wahl){ legen(w, de, wahl[0], wahl[1], wahl[2]); benutzt.add(w); neu++; }
+      }
+      if(!neu) break;
+      runde++;
+    }
+    if(!bestes || worte.length > bestes.worte.length) bestes = { worte, minR, minC, maxR, maxC };
+    if(worte.length >= BM_ZIEL) break;
+  }
+  const { worte, minR, minC, maxR, maxC } = bestes;
+  worte.forEach(x => { x.r -= minR; x.c -= minC; });
+  /* Nummern wie in der Zeitung: nach Zeile, dann Spalte */
+  const starts = [...new Set(worte.map(x => x.r * 100 + x.c))].sort((a, b) => a - b);
+  worte.forEach(x => { x.nr = starts.indexOf(x.r * 100 + x.c) + 1; x.fertig = false; });
+  return { worte, h: maxR - minR + 1, b: maxC - minC + 1 };
+}
+
+function bmNeu(nr){
+  const seed = Math.floor(Math.random() * 1e9);
+  const p = bmBauen(seed);
+  const st = { nr: nr || 1, seed, worte: p.worte, h: p.h, b: p.b, eingabe: {}, fest: {}, aktiv: 0, misch: 1, hilfe: 0, liste: false };
+  /* Zum Start liegt ein ganzes Wort schon da */
+  bmWortFertig(st, 0);
+  st.aktiv = bmNaechstes(st, 0);
+  gkSpeichern("tt_gk_bulmaca", st);
+  return st;
+}
+function bmStand(){
+  const st = gkLaden("tt_gk_bulmaca", null);
+  return (st && st.worte && st.worte.length) ? st : bmNeu(1);
+}
+function bmZellen(x){
+  const b = gkBuchst(x.w);
+  return b.map((ch, i) => ({ r: x.r + (x.d ? i : 0), c: x.c + (x.d ? 0 : i), ch }));
+}
+function bmWortFertig(st, i){
+  const x = st.worte[i];
+  x.fertig = true;
+  bmZellen(x).forEach(z => { st.fest[z.r + "," + z.c] = z.ch; delete st.eingabe[z.r + "," + z.c]; });
+  /* Kreuzwörter, die jetzt ganz fest liegen, sind auch gelöst */
+  st.worte.forEach(y => { if(!y.fertig && bmZellen(y).every(z => st.fest[z.r + "," + z.c])) y.fertig = true; });
+}
+function bmNaechstes(st, ab){
+  const n = st.worte.length;
+  for(let k = 1; k <= n; k++){ const i = (ab + k) % n; if(!st.worte[i].fertig) return i; }
+  return -1;
+}
+function bmBuchstabe(st, r, c){ const key = r + "," + c; return st.fest[key] || st.eingabe[key] || ""; }
+
+/* Die Steine für das aktive Wort: die fehlenden Buchstaben plus ein paar falsche */
+function bmSteine(st){
+  const x = st.worte[st.aktiv];
+  if(!x) return [];
+  const offen = bmZellen(x).filter(z => !st.fest[z.r + "," + z.c]).map(z => z.ch);
+  const rnd = bmRng(st.seed + st.aktiv * 131 + st.misch * 977);
+  const extra = [];
+  while(offen.length + extra.length < Math.max(7, offen.length + 2)) extra.push(Array.from(BM_EXTRA)[Math.floor(rnd() * BM_EXTRA.length)]);
+  const steine = bmMischen(offen.concat(extra).map((ch, id) => ({ ch, id, weg: false })), rnd);
+  /* schon gelegte Buchstaben verbrauchen ihren Stein */
+  bmZellen(x).forEach(z => {
+    const e = st.eingabe[z.r + "," + z.c];
+    if(e){ const s = steine.find(t => !t.weg && t.ch === e); if(s) s.weg = true; }
+  });
+  return steine;
+}
+
+function bmScreen(){
+  const st = bmStand(), tag = gkStand();
+  const geloest = st.worte.filter(x => x.fertig).length, alle = st.worte.length;
+  const fertig = geloest === alle;
+  const x = st.worte[st.aktiv];
+  const aktivSet = new Set(x && !fertig ? bmZellen(x).map(z => z.r + "," + z.c) : []);
+  const zelle = Math.floor(Math.min(34, (Math.min(innerWidth, 520) - 34 - (st.b - 1) * 3) / st.b));
+  const nrAn = {};
+  st.worte.forEach(w => { nrAn[w.r + "," + w.c] = w.nr; });
+  const belegt = new Set();
+  st.worte.forEach(w => bmZellen(w).forEach(z => belegt.add(z.r + "," + z.c)));
+  let brett = "";
+  for(let r = 0; r < st.h; r++) for(let c = 0; c < st.b; c++){
+    const key = r + "," + c;
+    if(!belegt.has(key)){ brett += `<div></div>`; continue; }
+    const ch = bmBuchstabe(st, r, c), fest = !!st.fest[key];
+    brett += `<button class="bmz ${fest ? "fest" : (ch ? "gelegt" : "")} ${aktivSet.has(key) ? "akt" : ""}" data-rc="${key}">${nrAn[key] ? `<i>${nrAn[key]}</i>` : ""}${esc(ch)}</button>`;
+  }
+  const steine = fertig ? [] : bmSteine(st);
+  const richtung = d => d ? "senkrecht" : "waagerecht";
+  const liste = st.worte.map((w, i) => ({ w, i })).sort((a, b) => a.w.nr - b.w.nr || a.w.d - b.w.d).map(({ w, i }) =>
+    `<button class="bml ${w.fertig ? "ok" : ""} ${i === st.aktiv ? "an" : ""}" data-w="${i}"><b>${w.nr}${w.d ? "↓" : "→"}</b> ${esc(w.de)}${w.fertig ? ` <span>${esc(w.w)}</span>` : ""}</button>`).join("");
+  app.innerHTML = topbar() + reiter("spiel") + `
+    <div class="gk bm">
+      <div class="gkkopf"><h1>Kelime Bulmaca</h1><span class="gkserie">${geloest}/${alle}</span></div>
+      <button class="gkband" id="gkBand">${tag.fertig ? `Wort des Tages ${tag.geloest ? "gelöst ✓" : "vorbei"}, Ergebnis ansehen` : "Zum Wort des Tages"}</button>
+      <div class="bmbrett" id="bmBrett"><div class="bmgitter" style="grid-template-columns:repeat(${st.b},${zelle}px);grid-auto-rows:${zelle}px;font-size:${Math.round(zelle * 0.56)}px">${brett}</div></div>
+      ${fertig
+        ? `<div class="gkwon">Bulmaca geschafft, ${alle} Wörter</div>
+           <button class="cta gkweiter" id="bmNeu">Neue Bulmaca</button>`
+        : `<div class="bmhin">${x ? `<b>${x.nr} ${richtung(x.d)}:</b> ${esc(x.de)}` : ""}<span id="bmMeld">${esc(GK_MELDUNG)}</span></div>
+           <div class="bmleiste">${steine.map(t => `<button class="bms" data-s="${t.id}" ${t.weg ? "disabled" : ""}>${esc(t.ch)}</button>`).join("")}</div>
+           <div class="bmakt">
+             <button id="bmMisch">↺ Mischen</button>
+             <button id="bmZur">⌫ Zurück</button>
+             <button id="bmHilfe">💡 Ein Buchstabe</button>
+             <button id="bmListe">📖 Alle Wörter</button>
+           </div>`}
+      ${st.liste || fertig ? `<div class="bmliste">${liste}</div>` : ""}
+    </div>`;
+  GK_MELDUNG = "";
+  document.getElementById("chip").onclick = profileSheet;
+  wireReiter();
+  const g = id => document.getElementById(id);
+  g("gkBand").onclick = () => { GK_MODUS = "tag"; GK_EINGABE = ""; gkZeichnen(); };
+  const speichern = () => gkSpeichern("tt_gk_bulmaca", st);
+  app.querySelectorAll("[data-rc]").forEach(b => { b.onclick = () => {
+    const key = b.dataset.rc;
+    const treffer = st.worte.map((w, i) => ({ w, i })).filter(({ w }) => !w.fertig && bmZellen(w).some(z => z.r + "," + z.c === key));
+    if(!treffer.length) return;
+    const jetzt = treffer.findIndex(t => t.i === st.aktiv);
+    st.aktiv = treffer[(jetzt + 1) % treffer.length].i;
+    speichern(); bmScreen();
+  }; });
+  app.querySelectorAll("[data-w]").forEach(b => { b.onclick = () => { const i = +b.dataset.w; if(st.worte[i].fertig) return; st.aktiv = i; speichern(); bmScreen(); }; });
+  app.querySelectorAll("[data-s]").forEach(b => { b.onclick = () => {
+    const t = steine.find(s => s.id === +b.dataset.s);
+    if(t) bmLegen(st, t.ch);
+  }; });
+  if(g("bmMisch")) g("bmMisch").onclick = () => { st.misch++; speichern(); bmScreen(); };
+  if(g("bmZur")) g("bmZur").onclick = () => {
+    const frei = bmZellen(x).filter(z => st.eingabe[z.r + "," + z.c]);
+    if(frei.length){ delete st.eingabe[frei[frei.length - 1].r + "," + frei[frei.length - 1].c]; speichern(); bmScreen(); }
+  };
+  if(g("bmHilfe")) g("bmHilfe").onclick = () => {
+    const z = bmZellen(x).find(z => !st.fest[z.r + "," + z.c] && st.eingabe[z.r + "," + z.c] !== z.ch);
+    if(!z) return;
+    st.fest[z.r + "," + z.c] = z.ch; delete st.eingabe[z.r + "," + z.c]; st.hilfe++;
+    bmPruefen(st);
+  };
+  if(g("bmListe")) g("bmListe").onclick = () => { st.liste = !st.liste; speichern(); bmScreen(); };
+  if(g("bmNeu")) g("bmNeu").onclick = () => { zaehle("bulmaca-neu", "Neue Bulmaca", true); bmNeu(st.nr + 1); bmScreen(); };
+  /* das aktive Wort ins Bild holen */
+  const a = app.querySelector(".bmz.akt");
+  if(a && a.scrollIntoView) a.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+function bmLegen(st, ch){
+  const x = st.worte[st.aktiv];
+  if(!x || x.fertig) return;
+  const z = bmZellen(x).find(z => !st.fest[z.r + "," + z.c] && !st.eingabe[z.r + "," + z.c]);
+  if(!z) return;
+  st.eingabe[z.r + "," + z.c] = ch;
+  bmPruefen(st);
+}
+
+function bmPruefen(st){
+  const i = st.aktiv, x = st.worte[i];
+  const zs = bmZellen(x);
+  const voll = zs.every(z => bmBuchstabe(st, z.r, z.c));
+  if(voll){
+    const ok = zs.every(z => bmBuchstabe(st, z.r, z.c) === z.ch);
+    if(ok){
+      bmWortFertig(st, i);
+      sfx("right");
+      GK_MELDUNG = "✓ " + x.w;
+      const n = bmNaechstes(st, i);
+      if(n < 0){ sfx("done"); zaehle("bulmaca-fertig", "Bulmaca geschafft", true); }
+      else st.aktiv = n;
+    } else {
+      zs.forEach(z => { delete st.eingabe[z.r + "," + z.c]; });
+      sfx("wrong");
+      GK_MELDUNG = "✗ Noch nicht, versuch es nochmal";
+    }
+  }
+  gkSpeichern("tt_gk_bulmaca", st);
+  bmScreen();
+}
+
 /* Tastatur am Computer */
 document.addEventListener("keydown", e => {
-  if(!document.querySelector(".gkkb") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if(!(document.querySelector(".gkkb") || document.querySelector(".bmleiste")) || e.ctrlKey || e.metaKey || e.altKey) return;
   if(e.key === "Enter"){ e.preventDefault(); return gkTaste("ENTER"); }
   if(e.key === "Backspace"){ e.preventDefault(); return gkTaste("DEL"); }
   const ch = gkGross(e.key);
@@ -6590,7 +6864,7 @@ function gkErgebnis(){
         <div><b>${quote}%</b><span>Gelöst</span></div>
         <div><b>${s.serie}</b><span>Serie</span></div>
       </div>
-      <button class="cta gkweiter" id="gkWeiter">Weiterspielen mit der Übung</button>
+      <button class="cta gkweiter" id="gkWeiter">Weiter mit Kelime Bulmaca</button>
       <p class="gkhint" style="margin-top:14px">Dein Ergebnis teilen</p>
       <button class="cta gkig" id="gkIg">📸 Auf Instagram teilen</button>
       <button class="cta gkfb" id="gkFb">f&nbsp; Auf Facebook teilen</button>
@@ -6601,7 +6875,7 @@ function gkErgebnis(){
   wireReiter();
   GK_BILD = null;
   gkBildMachen(st, w, s).then(b => { GK_BILD = b; }).catch(() => {});
-  document.getElementById("gkWeiter").onclick = () => { GK_MODUS = "ueb"; GK_EINGABE = ""; gkBrett(); };
+  document.getElementById("gkWeiter").onclick = () => { GK_MODUS = "ueb"; GK_EINGABE = ""; bmScreen(); };
   document.getElementById("gkIg").onclick = () => gkTeilen("instagram");
   document.getElementById("gkFb").onclick = () => gkTeilen("facebook");
   const uhr = setInterval(() => {
