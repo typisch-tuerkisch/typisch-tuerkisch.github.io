@@ -291,7 +291,7 @@ window.addEventListener("appinstalled", function(){
   .gkkopf{display:flex;align-items:center;justify-content:space-between}
   .gkkopf h1{margin:0;font-size:24px;font-weight:900}
   .gkserie{background:var(--gold-soft);color:var(--gold);font-weight:900;border-radius:999px;padding:5px 12px;font-size:14px}
-  .gkunter{color:var(--muted);font-weight:700;font-size:13.5px;margin:4px 0 12px}
+  .gkunter{color:var(--muted);font-weight:700;font-size:13.5px;margin:2px 0 8px}
   .gkraster{display:grid;gap:5px;justify-content:center}
   .gkr{display:grid;grid-template-columns:repeat(5,min(12.5vw,50px));gap:5px}
   .gkc{aspect-ratio:1;border:2.5px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(20px,6vw,26px)}
@@ -300,7 +300,7 @@ window.addEventListener("appinstalled", function(){
   .gkc.y,.gkk.y,.gkmr i.y{background:var(--gold);border-color:var(--gold);color:#fff}
   .gkc.n,.gkk.n,.gkmr i.n{background:#9a9da8;border-color:#9a9da8;color:#fff}
   .gkmeld{min-height:18px;text-align:center;color:var(--red-dark);font-weight:800;font-size:13.5px;margin-top:8px}
-  .gktipp{background:var(--red-soft);color:var(--red-dark);border-radius:14px;padding:9px 12px;font-size:13.5px;font-weight:700;text-align:center;margin-bottom:6px}
+  .gktipp{background:var(--red-soft);color:var(--red-dark);border-radius:12px;padding:7px 12px;font-size:13.5px;font-weight:700;text-align:center;margin-bottom:6px}
   .gkkb{margin-top:8px}
   .gkkr{display:flex;justify-content:center;gap:4px;margin-top:6px}
   .gkk{flex:1;max-width:34px;height:46px;border-radius:8px;background:var(--surface-2);font-weight:800;font-size:15px;color:var(--text);padding:0}
@@ -323,7 +323,7 @@ window.addEventListener("appinstalled", function(){
   .gk .cta.gkfb{background:#1877f2;box-shadow:0 4px 0 #0f5bc4}
   .gkhint{text-align:center;color:var(--muted);font-size:12.5px;font-weight:700;margin:10px 0 0}
   .gknext{text-align:center;color:var(--muted);font-weight:800;font-size:14px;margin-top:12px}
-  .gkband{display:block;width:100%;background:var(--surface-2);border-radius:12px;padding:9px 12px;font-weight:800;font-size:13.5px;color:var(--nazar);margin:0 0 10px;text-align:center}
+  .gkband{display:block;width:100%;background:var(--surface-2);border-radius:10px;padding:6px 10px;font-weight:800;font-size:12.5px;color:var(--nazar);margin:0 0 8px;text-align:center}
   .gk .cta.gkweiter{background:var(--green);box-shadow:0 4px 0 var(--green-dark)}
   .gklink{display:inline-flex;align-items:center;gap:6px}
   .themerow.zu{opacity:1}
@@ -6357,7 +6357,7 @@ function gkZeichnen(){
       <div class="gkkopf"><h1>${ueb ? "Übungswort" : "Günün Kelimesi"}</h1>${ueb
         ? (us.geloest ? `<span class="gkserie">✓ ${us.geloest}</span>` : "")
         : (s.serie ? `<span class="gkserie">🔥 ${s.serie}</span>` : "")}</div>
-      <p class="gkunter">${ueb ? "Wie heißt das auf Türkisch? Wörter aus deinen Lektionen, so viele du willst." : "Das Wort des Tages. Der erste Buchstabe ist schon da, mit jedem Versuch hilft dir mehr."}</p>
+      <p class="gkunter">${ueb ? "Wie heißt das auf Türkisch?" : "Mit jedem Versuch hilft dir ein Buchstabe mehr."}</p>
       ${band}
       <div class="gkraster">${raster}</div>
       <div class="gkmeld" id="gkMeld">${esc(GK_MELDUNG)}</div>
