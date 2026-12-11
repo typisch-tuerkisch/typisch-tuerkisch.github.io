@@ -325,6 +325,17 @@ window.addEventListener("appinstalled", function(){
   .gknext{text-align:center;color:var(--muted);font-weight:800;font-size:14px;margin-top:12px}
   .gkband{display:block;width:100%;background:var(--surface-2);border-radius:10px;padding:6px 10px;font-weight:800;font-size:12.5px;color:var(--nazar);margin:0 0 8px;text-align:center}
   .gk .cta.gkweiter{background:var(--green);box-shadow:0 4px 0 var(--green-dark)}
+  .gkbrett{display:flex;flex-direction:column;gap:5px}
+  .gkzeile{display:flex;align-items:center;gap:6px;width:100%;background:none;padding:4px 4px;border-radius:12px;border:2px solid transparent;text-align:left}
+  .gkzeile.aktiv{border-color:var(--nazar);background:#eef6fc}
+  .gkde{flex:1;min-width:0;font-size:12.5px;font-weight:800;color:var(--muted);line-height:1.2}
+  .gkde em{display:block;font-style:normal;color:var(--red-dark);font-size:11.5px}
+  .gkzr{display:flex;align-items:center;gap:4px;flex:none}
+  .gkbrett .gkr{grid-template-columns:repeat(5,min(9.6vw,40px));gap:4px}
+  .gkbrett .gkc{font-size:clamp(16px,4.8vw,21px);border-radius:9px;border-width:2px}
+  .gkok,.gkno,.gkleer{width:22px;font-size:21px;font-weight:900;text-align:center}
+  .gkok{color:var(--green)}.gkno{color:var(--red)}
+  .gkzeile.falsch .gkc{background:#c9ccd4;border-color:#c9ccd4}
   .gklink{display:inline-flex;align-items:center;gap:6px}
   .themerow.zu{opacity:1}
   .themerow.zu b{color:var(--muted)}
@@ -6334,6 +6345,7 @@ function gkVorgabe(){
 }
 
 function gkZeichnen(){
+  if(GK_MODUS === "ueb") return gkBrett();
   const { w, st } = gkRunde(), s = gkStatistik(), ueb = GK_MODUS === "ueb";
   if(st.fertig) return ueb ? gkUebErgebnis() : gkErgebnis();
   const vor = gkVorgabe(), nVor = gkBuchst(vor).length;
@@ -6372,6 +6384,7 @@ function gkZeichnen(){
 }
 
 function gkTaste(k){
+  if(GK_MODUS === "ueb") return gkBrettTaste(k);
   const { w, st } = gkRunde(), ueb = GK_MODUS === "ueb";
   if(st.fertig) return;
   if(k === "DEL"){ const b = gkBuchst(GK_EINGABE); if(b.length > gkBuchst(gkVorgabe()).length) GK_EINGABE = b.slice(0, -1).join(""); return gkZeichnen(); }
@@ -6433,6 +6446,98 @@ function gkUebErgebnis(){
   document.getElementById("gkBand").onclick = () => { GK_MODUS = "tag"; GK_EINGABE = ""; gkZeichnen(); };
 }
 
+/* Übungsbrett: sechs Wörter auf einmal, jedes mit seiner deutschen Bedeutung
+   und dem ersten Buchstaben. Sind fünf Buchstaben drin, wird sofort geprüft. */
+function gkBrettNeu(runde){
+  const pool = GK_UEBUNG.slice(), worte = [];
+  while(worte.length < 6 && pool.length){
+    const [w, de] = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+    worte.push({ w, de, ein: gkBuchst(w)[0], st: "" });
+  }
+  const b = { runde: runde || 1, worte, aktiv: 0 };
+  gkSpeichern("tt_gk_brett", b);
+  return b;
+}
+function gkBrettStand(){
+  const b = gkLaden("tt_gk_brett", null);
+  return (b && b.worte && b.worte.length) ? b : gkBrettNeu(1);
+}
+function gkBrettFrei(b, ab){
+  for(let k = 0; k < b.worte.length; k++){
+    const i = (ab + k) % b.worte.length;
+    if(!b.worte[i].st) return i;
+  }
+  return -1;
+}
+
+function gkBrett(){
+  const b = gkBrettStand(), us = gkUebStat(), tag = gkStand();
+  const fertig = b.worte.every(x => x.st);
+  const richtig = b.worte.filter(x => x.st === "ok").length;
+  const zeilen = b.worte.map((x, i) => {
+    const buch = gkBuchst(x.ein);
+    let zellen = "";
+    for(let j = 0; j < GK_N; j++){
+      const f = x.st === "ok" ? "g" : (x.st === "falsch" ? "n" : (j === 0 ? "g" : (buch[j] ? "t" : "")));
+      zellen += `<div class="gkc ${f}">${esc(buch[j] || "")}</div>`;
+    }
+    const zeichen = x.st === "ok" ? `<span class="gkok">✓</span>` : (x.st === "falsch" ? `<span class="gkno">✗</span>` : `<span class="gkleer"></span>`);
+    return `<button class="gkzeile ${i === b.aktiv && !x.st ? "aktiv" : ""} ${x.st}" data-z="${i}" ${x.st ? "disabled" : ""}>
+      <span class="gkde">${esc(x.de)}${x.st === "falsch" ? `<em>richtig: ${esc(x.w)}</em>` : ""}</span>
+      <span class="gkzr"><span class="gkr">${zellen}</span>${zeichen}</span>
+    </button>`;
+  }).join("");
+  app.innerHTML = topbar() + reiter("spiel") + `
+    <div class="gk">
+      <div class="gkkopf"><h1>Übung, Runde ${b.runde}</h1><span class="gkserie">✓ ${us.geloest}</span></div>
+      <p class="gkunter">Tippe ein Wort an und schreib es auf Türkisch.</p>
+      <button class="gkband" id="gkBand">${tag.fertig ? `Wort des Tages ${tag.geloest ? "gelöst ✓" : "vorbei"}, Ergebnis ansehen` : "Zum Wort des Tages"}</button>
+      <div class="gkbrett">${zeilen}</div>
+      ${fertig
+        ? `<div class="gkwon" style="font-size:22px">${richtig} von ${b.worte.length} richtig${richtig === b.worte.length ? ", harika" : ""}</div>
+           <button class="cta gkweiter" id="gkNext">Nächste Runde</button>`
+        : gkBrettTasten()}
+    </div>`;
+  document.getElementById("chip").onclick = profileSheet;
+  wireReiter();
+  document.getElementById("gkBand").onclick = () => { GK_MODUS = "tag"; GK_EINGABE = ""; gkZeichnen(); };
+  app.querySelectorAll("[data-z]").forEach(z => { z.onclick = () => { const b2 = gkBrettStand(); b2.aktiv = +z.dataset.z; gkSpeichern("tt_gk_brett", b2); gkBrett(); }; });
+  app.querySelectorAll("[data-k]").forEach(t => { t.onclick = () => gkBrettTaste(t.dataset.k); });
+  const nx = document.getElementById("gkNext");
+  if(nx) nx.onclick = () => { gkBrettNeu(b.runde + 1); gkBrett(); };
+}
+
+function gkBrettTasten(){
+  const reihen = ["ERTYUIOPĞÜ", "ASDFGHJKLŞİ", "ZCVBNMÖÇ"];
+  return `<div class="gkkb">${reihen.map((r, ri) =>
+    `<div class="gkkr">${Array.from(r).map(ch => `<button class="gkk" data-k="${ch}">${ch}</button>`).join("")
+    }${ri === 2 ? `<button class="gkk weit" data-k="DEL" aria-label="Löschen">⌫</button>` : ""}</div>`
+  ).join("")}</div>`;
+}
+
+function gkBrettTaste(k){
+  const b = gkBrettStand();
+  const x = b.worte[b.aktiv];
+  if(!x || x.st) return;
+  const buch = gkBuchst(x.ein);
+  if(k === "ENTER") return;
+  if(k === "DEL"){ if(buch.length > 1) x.ein = buch.slice(0, -1).join(""); gkSpeichern("tt_gk_brett", b); return gkBrett(); }
+  if(buch.length >= GK_N) return;
+  x.ein += k;
+  if(gkBuchst(x.ein).length === GK_N){
+    const ok = gkGross(x.ein) === gkGross(x.w);
+    x.st = ok ? "ok" : "falsch";
+    sfx(ok ? "right" : "wrong");
+    const us = gkUebStat(); us.gespielt++; if(ok) us.geloest++;
+    gkSpeichern("tt_gk_ueb_stat", us);
+    const n = gkBrettFrei(b, b.aktiv + 1);
+    if(n >= 0) b.aktiv = n;
+    if(b.worte.every(w => w.st)) zaehle("uebung-runde", "Übungsrunde beendet", true);
+  }
+  gkSpeichern("tt_gk_brett", b);
+  gkBrett();
+}
+
 /* Tastatur am Computer */
 document.addEventListener("keydown", e => {
   if(!document.querySelector(".gkkb") || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -6485,7 +6590,7 @@ function gkErgebnis(){
         <div><b>${quote}%</b><span>Gelöst</span></div>
         <div><b>${s.serie}</b><span>Serie</span></div>
       </div>
-      <button class="cta gkweiter" id="gkWeiter">Weiterspielen mit Übungswörtern</button>
+      <button class="cta gkweiter" id="gkWeiter">Weiterspielen mit der Übung</button>
       <p class="gkhint" style="margin-top:14px">Dein Ergebnis teilen</p>
       <button class="cta gkig" id="gkIg">📸 Auf Instagram teilen</button>
       <button class="cta gkfb" id="gkFb">f&nbsp; Auf Facebook teilen</button>
@@ -6496,7 +6601,7 @@ function gkErgebnis(){
   wireReiter();
   GK_BILD = null;
   gkBildMachen(st, w, s).then(b => { GK_BILD = b; }).catch(() => {});
-  document.getElementById("gkWeiter").onclick = () => { GK_MODUS = "ueb"; GK_EINGABE = ""; const u = gkUebStand(); if(u.fertig) gkUebNeu(u.w); gkZeichnen(); };
+  document.getElementById("gkWeiter").onclick = () => { GK_MODUS = "ueb"; GK_EINGABE = ""; gkBrett(); };
   document.getElementById("gkIg").onclick = () => gkTeilen("instagram");
   document.getElementById("gkFb").onclick = () => gkTeilen("facebook");
   const uhr = setInterval(() => {
