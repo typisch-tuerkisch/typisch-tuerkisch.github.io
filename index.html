@@ -383,6 +383,28 @@ window.addEventListener("appinstalled", function(){
   .bml b{color:var(--muted);display:inline-block;min-width:34px}
   .bml.an{background:#eef6fc}
   .bml.ok{color:var(--muted)}.bml.ok span{color:var(--green);font-weight:900}
+  .bmfeier{text-align:center;margin-top:10px}
+  .bmcay{width:150px;height:178px;animation:bmserv .9s cubic-bezier(.2,1.4,.4,1) both}
+  .bmfeier.klein .bmcay{width:90px;height:107px}
+  @keyframes bmserv{from{transform:translateY(60px) scale(.6);opacity:0}}
+  .bmcay .dampf path{animation:bmdampf 2.4s ease-in-out infinite}
+  .bmcay .dampf path:nth-child(2){animation-delay:.6s}.bmcay .dampf path:nth-child(3){animation-delay:1.2s}
+  @keyframes bmdampf{0%{opacity:0;transform:translateY(8px)}40%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+  .bmafiyet{font-size:34px;font-weight:900;color:var(--red);margin-top:6px}
+  .bmgeschafft{font-size:17px;font-weight:700;line-height:1.45;margin:6px 8px 0}
+  .bmgeschafft b{color:var(--green)}
+  .bmfrage{margin-top:22px;background:var(--gold-soft);border-radius:16px;padding:16px;text-align:center}
+  .bmfrage p{margin:0 0 12px;font-size:18px;font-weight:900}
+  .bmjanein{display:flex;gap:10px}.bmjanein .cta{flex:1;margin:0}
+  .bmh2{font-size:20px;font-weight:900;margin:14px 0 8px}
+  .bmerkl{margin-top:14px;border:2px solid var(--line);border-radius:18px;padding:18px}
+  .bmsilben{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .bmsilben span{background:var(--gold-soft);color:var(--gold);font-weight:900;font-size:22px;border-radius:10px;padding:6px 12px}
+  .bmhoer{margin-top:12px;background:var(--nazar);color:#fff;font-weight:900;font-size:16px;border-radius:12px;padding:10px 16px}
+  .bmbed{font-size:18px;font-weight:700;margin:14px 0 0}
+  .bmsp{font-size:15.5px;font-weight:700;color:var(--muted);line-height:1.45;margin:10px 0 0}
+  .bmlaut{margin:10px 0 0;padding-left:20px;font-size:15.5px;font-weight:700;line-height:1.5}
+  .bm.ende .cta{margin-top:12px}
   .gklink{display:inline-flex;align-items:center;gap:6px}
   .themerow.zu{opacity:1}
   .themerow.zu b{color:var(--muted)}
@@ -6736,6 +6758,7 @@ function bmScreen(){
   const st = bmStand(), tag = gkStand();
   const geloest = st.worte.filter(x => x.fertig).length, alle = st.worte.length;
   const fertig = geloest === alle, voll = !!st.voll;
+  if(fertig) return bmEnde(st);
   const x = st.worte[st.aktiv];
   const aktivSet = new Set(x && !fertig ? bmZellen(x).map(z => z.r + "," + z.c) : []);
   /* das Brett passt immer ganz aufs Display */
@@ -6850,6 +6873,168 @@ function bmScreen(){
     g("bmVoll").addEventListener("click", weg, { once: true });
   }
   if(g("bmNeu")) g("bmNeu").onclick = () => { zaehle("bulmaca-neu", "Neue Bulmaca", true); bmNeu(st.nr + 1); bmScreen(); };
+}
+
+/* Ende der Bulmaca: ein Glas Tee wird serviert, Konfetti, dann die Frage,
+   ob ein Wort unklar war. Danach teilen oder ein neues Rätsel. */
+const BM_CAY = `<svg class="bmcay" viewBox="0 0 160 190" aria-hidden="true">
+  <g class="dampf" fill="none" stroke="#c9ccd4" stroke-width="5" stroke-linecap="round">
+    <path d="M62 42c-8-10 8-16 0-28"/><path d="M82 38c-8-10 8-16 0-28"/><path d="M102 42c-8-10 8-16 0-28"/></g>
+  <ellipse cx="80" cy="172" rx="66" ry="13" fill="#d6322f"/><ellipse cx="80" cy="168" rx="58" ry="9" fill="#fc4847"/>
+  <path d="M46 58h68c-2 18-14 30-14 48s14 28 12 50c-1 8-8 12-16 12H64c-8 0-15-4-16-12-2-22 12-32 12-50S48 76 46 58z" fill="#fff" fill-opacity=".55" stroke="#b9c2cf" stroke-width="3"/>
+  <path d="M52 74h56c-4 12-12 20-12 32s12 22 10 44c-1 6-6 9-12 9H66c-6 0-11-3-12-9-2-22 10-32 10-44s-8-20-12-32z" fill="#b5411f"/>
+  <path d="M58 80c6 0 8 4 8 10" stroke="#fff" stroke-opacity=".5" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <rect x="44" y="54" width="72" height="7" rx="3.5" fill="#c9931f"/>
+</svg>`;
+
+function bmSilben(w){
+  const b = Array.from(String(w).toLocaleLowerCase("tr-TR")), vok = "aeıioöuü";
+  const vi = b.map((ch, i) => vok.includes(ch) ? i : -1).filter(i => i >= 0);
+  const schnitte = [];
+  for(let k = 1; k < vi.length; k++){
+    const zw = vi[k] - vi[k - 1] - 1;
+    schnitte.push(zw === 0 ? vi[k] : vi[k] - 1);
+  }
+  const teile = []; let a = 0;
+  schnitte.forEach(s => { teile.push(b.slice(a, s).join("")); a = s; });
+  teile.push(b.slice(a).join(""));
+  return teile;
+}
+const BM_LAUT = {
+  "ç": "ç wie tsch in Matsch", "ş": "ş wie sch in Schule", "c": "c wie dsch in Dschungel",
+  "ı": "ı ohne Punkt, ein dumpfes i, fast wie das e in bitte", "ğ": "ğ wird nicht gesprochen, es dehnt den Vokal davor",
+  "z": "z wie ein weiches s in Sonne", "s": "s immer scharf wie in Haus", "v": "v wie w in Wasser",
+  "y": "y wie j in ja", "h": "h wird immer gesprochen, auch am Wortende", "e": "e immer kurz und offen wie in Bett",
+  "ö": "ö wie im Deutschen", "ü": "ü wie im Deutschen"
+};
+function bmAussprache(w){
+  const seen = new Set();
+  return Array.from(String(w).toLocaleLowerCase("tr-TR")).filter(ch => BM_LAUT[ch] && !seen.has(ch) && seen.add(ch)).map(ch => BM_LAUT[ch]);
+}
+
+function bmEnde(st){
+  document.querySelectorAll(".bmtipp").forEach(t => t.remove());
+  const alle = st.worte.length, puan = st.puan || 0;
+  const phase = st.ende || "feier";
+  let inhalt = "";
+  if(phase === "feier"){
+    inhalt = `
+      <div class="bmfeier">${BM_CAY}
+        <div class="bmafiyet">Afiyet olsun</div>
+        <p class="bmgeschafft">Bulmaca geschafft, ${alle} Wörter, <b>${puan} Puan</b>. Ein Glas Tee für dich, wie bei Freunden in der Türkei.</p>
+      </div>
+      <div class="bmfrage">
+        <p>Gab es ein Wort, das du nicht verstanden hast?</p>
+        <div class="bmjanein"><button class="cta gkweiter" id="bmJa">Ja</button><button class="cta ghost" id="bmNein">Nein</button></div>
+      </div>`;
+  } else if(phase === "liste"){
+    const sortiert = st.worte.slice().sort((a, b) => a.w.localeCompare(b.w, "tr"));
+    inhalt = `
+      <h2 class="bmh2">Welches Wort soll ich dir erklären?</h2>
+      <div class="bmliste">${sortiert.map(w => `<button class="bml" data-erkl="${esc(w.w)}"><b style="min-width:0;color:var(--text)">${esc(w.w)}</b> <span style="color:var(--muted);font-weight:700">${esc(w.de)}</span></button>`).join("")}</div>
+      <button class="cta gkweiter" id="bmWeiter" style="margin-top:16px">Weiter</button>`;
+  } else if(phase.indexOf("wort:") === 0){
+    const w = st.worte.find(x => x.w === phase.slice(5)) || st.worte[0];
+    const silben = bmSilben(w.w), laut = bmAussprache(w.w);
+    inhalt = `
+      <div class="bmerkl">
+        <div class="gkwort" style="font-size:40px">${esc(gkGross(w.w))}</div>
+        <div class="bmsilben">${silben.map(s => `<span>${esc(s)}</span>`).join("")}</div>
+        <button class="bmhoer" id="bmHoer">🔊 Anhören</button>
+        <p class="bmbed"><b>Bedeutung:</b> ${esc(w.de)}</p>
+        <p class="bmsp">So sprichst du es: ${silben.map(esc).join(" · ")}, jede Silbe gleich deutlich, die Betonung liegt meist auf der letzten Silbe.</p>
+        ${laut.length ? `<ul class="bmlaut">${laut.map(l => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}
+      </div>
+      <button class="cta ghost" id="bmZurListe">Noch ein Wort erklären</button>
+      <button class="cta gkweiter" id="bmWeiter" style="margin-top:10px">Weiter</button>`;
+  } else {
+    inhalt = `
+      <div class="bmfeier klein">${BM_CAY}<p class="bmgeschafft"><b>${puan} Puan</b>, ${alle} Wörter</p></div>
+      <p class="gkhint" style="margin-top:6px">Zeig deinen Freunden, was du geschafft hast</p>
+      <button class="cta gkig" id="bmIg">📸 Auf Instagram teilen</button>
+      <button class="cta gkfb" id="bmFb">f&nbsp; Auf Facebook teilen</button>
+      <p class="gkhint" id="gkHint">Markiere ${GK_HANDLE}, der Text wird beim Teilen kopiert</p>
+      <button class="cta gkweiter" id="bmNeu" style="margin-top:16px">Neue Bulmaca</button>`;
+  }
+  const voll = !!st.voll;
+  app.innerHTML = (voll ? "" : topbar() + reiter("spiel")) + `
+    <div class="gk bm ende ${voll ? "voll" : ""}">
+      <div class="bmkopf"><h1>Kelime Bulmaca</h1><span class="bmpill gelb">${alle}/${alle}</span><span class="bmpill rot">${puan} Puan</span>
+        <button class="bmvoll" id="bmVoll">${voll ? "✕" : "⛶"}</button></div>
+      ${inhalt}
+    </div>`;
+  const g = id => document.getElementById(id);
+  const setze = p => { st.ende = p; gkSpeichern("tt_gk_bulmaca", st); bmEnde(st); window.scrollTo(0, 0); };
+  if(!voll){ g("chip").onclick = profileSheet; wireReiter(); }
+  g("bmVoll").onclick = () => { st.voll = !voll; gkSpeichern("tt_gk_bulmaca", st); bmEnde(st); };
+  if(phase === "feier" && !st.gefeiert){
+    st.gefeiert = true; gkSpeichern("tt_gk_bulmaca", st);
+    try{ konfetti(true); }catch(e){}
+    try{ sfx("done"); }catch(e){}
+  }
+  if(g("bmJa")) g("bmJa").onclick = () => { zaehle("bulmaca-erklaeren", "Bulmaca Wort erklären", true); setze("liste"); };
+  if(g("bmNein")) g("bmNein").onclick = () => setze("teilen");
+  if(g("bmWeiter")) g("bmWeiter").onclick = () => setze("teilen");
+  if(g("bmZurListe")) g("bmZurListe").onclick = () => setze("liste");
+  app.querySelectorAll("[data-erkl]").forEach(b => { b.onclick = () => setze("wort:" + b.dataset.erkl); });
+  if(g("bmHoer")){ const w = phase.slice(5); g("bmHoer").onclick = () => { try{ say(w); }catch(e){} }; }
+  if(phase === "teilen"){
+    let bild = null;
+    bmBildMachen(st).then(b => { bild = b; }).catch(() => {});
+    const text = `Ich habe die Kelime Bulmaca bei ${GK_HANDLE} gelöst, ${alle} türkische Wörter und ${puan} Puan 🍵 Schaffst du das auch? ${GK_LINK}`;
+    g("bmIg").onclick = () => bmTeilen("instagram", bild, text);
+    g("bmFb").onclick = () => bmTeilen("facebook", bild, text);
+    g("bmNeu").onclick = () => { zaehle("bulmaca-neu", "Neue Bulmaca", true); bmNeu(st.nr + 1); bmScreen(); };
+  }
+}
+
+function bmBildMachen(st){
+  return new Promise((ok, fail) => {
+    const c = document.createElement("canvas"); c.width = 1080; c.height = 1920;
+    const x = c.getContext("2d");
+    const logo = new Image(), cay = new Image();
+    let n = 0;
+    const weiter = () => {
+      if(++n < 2) return;
+      x.fillStyle = "#fc4847"; x.fillRect(0, 0, 1080, 1920);
+      if(logo.naturalWidth){ x.save(); x.beginPath(); x.arc(540, 225, 75, 0, Math.PI * 2); x.clip(); x.drawImage(logo, 465, 150, 150, 150); x.restore(); }
+      x.fillStyle = "#fff"; x.textAlign = "center";
+      x.font = "800 34px Nunito, sans-serif"; x.fillText("K E L İ M E   B U L M A C A", 540, 375);
+      x.font = "900 96px Nunito, sans-serif"; x.fillText("Geschafft", 540, 490);
+      x.beginPath(); x.arc(540, 820, 250, 0, Math.PI * 2); x.fillStyle = "#fff"; x.fill();
+      if(cay.naturalWidth) x.drawImage(cay, 400, 640, 280, 332);
+      x.fillStyle = "#fff"; x.font = "900 120px Nunito, sans-serif"; x.fillText((st.puan || 0) + " Puan", 540, 1230);
+      x.font = "800 54px Nunito, sans-serif"; x.fillText(st.worte.length + " türkische Wörter", 540, 1320);
+      x.font = "900 50px Nunito, sans-serif"; x.fillText("Schaffst du das auch?", 540, 1500);
+      x.fillStyle = "rgba(0,0,0,.15)"; x.beginPath(); x.roundRect ? x.roundRect(280, 1560, 520, 76, 38) : x.rect(280, 1560, 520, 76); x.fill();
+      x.fillStyle = "#fff"; x.font = "800 36px Nunito, sans-serif"; x.fillText("typisch-tuerkisch.github.io", 540, 1611);
+      x.font = "900 44px Nunito, sans-serif"; x.fillText(GK_HANDLE, 540, 1720);
+      try{ c.toBlob(b => b ? ok(b) : fail(), "image/png"); }catch(e){ fail(e); }
+    };
+    logo.onload = logo.onerror = weiter; cay.onload = cay.onerror = weiter;
+    logo.src = "img/logo-256.png";
+    cay.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(BM_CAY.replace('<svg class="bmcay"', '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="190"'));
+  });
+}
+
+async function bmTeilen(wo, bild, text){
+  zaehle("bulmaca-geteilt-" + wo, "Bulmaca geteilt", true);
+  try{ if(navigator.clipboard) navigator.clipboard.writeText(text); }catch(e){}
+  const hint = document.getElementById("gkHint");
+  let datei = null;
+  try{ if(bild) datei = new File([bild], "kelime-bulmaca.png", { type: "image/png" }); }catch(e){}
+  if(datei && navigator.canShare && navigator.canShare({ files: [datei] })){
+    try{ await navigator.share({ files: [datei], text }); }catch(e){}
+    if(hint) hint.textContent = "Text ist kopiert. Füge ihn als Beschreibung ein und markiere " + GK_HANDLE;
+    return;
+  }
+  if(wo === "facebook"){
+    window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(GK_LINK), "_blank", "noopener");
+    if(hint) hint.textContent = "Text ist kopiert. Füge ihn in deinen Beitrag ein";
+    return;
+  }
+  if(bild){ const a = document.createElement("a"); a.href = URL.createObjectURL(bild); a.download = "kelime-bulmaca.png"; document.body.appendChild(a); a.click(); a.remove(); }
+  if(hint) hint.textContent = "Bild ist gespeichert und der Text kopiert. Lade beides in Instagram hoch";
 }
 
 function bmLegen(st, ch){
