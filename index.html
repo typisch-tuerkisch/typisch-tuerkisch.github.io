@@ -6271,7 +6271,7 @@ function gkWerten(rate, ziel){
 let GK_EINGABE = "", GK_BILD = null, GK_MELDUNG = "", GK_MODUS = "tag";
 
 /* Übungswörter: Wörter aus den Lektionen, so viele man will, zählen nicht zur Serie */
-const GK_UEBUNG = [["sekiz", "acht"], ["yarım", "halb"], ["yeşil", "grün"], ["siyah", "schwarz"], ["beyaz", "weiß"], ["pembe", "rosa"], ["şubat", "Februar"], ["nisan", "April"], ["mayıs", "Mai"], ["eylül", "September"], ["kasım", "November"], ["sıcak", "heiß"], ["yenge", "Schwägerin"], ["gülüm", "meine Rose"], ["hocam", "respektvolle Anrede"], ["kocam", "mein Ehemann"], ["koçum", "mein Großer"], ["falan", "und so"], ["neyse", "wie auch immer"], ["aynen", "genau so"], ["hüzün", "sanfte Melancholie"], ["yürek", "Mut, Herz"], ["gözüm", "mein Auge"], ["bavul", "Koffer"], ["iftar", "Fastenbrechen am Abend"], ["sahur", "Mahlzeit vor dem Morgengrauen"], ["hurma", "Dattel"], ["tören", "Zeremonie"], ["belki", "Vielleicht"], ["onlar", "sie (Mehrzahl)"], ["çocuk", "Kind"], ["kadın", "Frau"], ["insan", "Mensch"], ["bugün", "heute"], ["yarın", "morgen"], ["sonra", "später"], ["doğru", "richtig"], ["bekle", "Warte"], ["dinle", "Hör zu"], ["söyle", "Sag"], ["anlat", "Erzähl"], ["almak", "nehmen"], ["açmak", "öffnen"], ["adres", "Adresse"], ["davet", "Einladung"], ["ikram", "Bewirtung"], ["hasta", "krank"], ["mutlu", "glücklich"], ["üzgün", "traurig"], ["rahat", "entspannt"], ["büyük", "groß"], ["küçük", "klein"], ["soğuk", "kalt"], ["hızlı", "schnell"], ["biraz", "ein bisschen"], ["bazen", "manchmal"], ["tabii", "natürlich"], ["olmaz", "geht nicht"], ["neden", "warum"], ["çünkü", "weil"], ["torun", "Enkelkind"], ["yeğen", "Neffe oder Nichte"], ["kuzen", "Cousin"], ["damat", "Bräutigam, Schwiegersohn"], ["nişan", "Verlobung"], ["salon", "Wohnzimmer"], ["bahçe", "Garten"], ["tepsi", "Tablett"], ["öpmek", "küssen"], ["tabak", "Teller"], ["çatal", "Gabel"], ["bıçak", "Messer"], ["kaşık", "Löffel"], ["reçel", "Marmelade"], ["kebap", "Kebab"], ["balık", "Fisch"], ["tavuk", "Hähnchen"], ["sebze", "Gemüse"], ["meyve", "Obst"], ["tuzlu", "salzig"], ["hesap", "Rechnung"], ["mantı", "kleine Teigtaschen mit Joghurt"], ["sarma", "gefüllte Weinblätter"], ["helva", "Helva"], ["sucuk", "würzige Knoblauchwurst"], ["midye", "Muschel"], ["turşu", "eingelegtes Gemüse"], ["soğan", "Zwiebel"], ["biber", "Paprika"], ["etsiz", "ohne Fleisch"], ["nefis", "köstlich"], ["nakit", "bar"], ["poşet", "Tüte"], ["fırın", "Bäckerei"], ["kasap", "Metzgerei"], ["manav", "Gemüsehändler"], ["litre", "Liter"], ["paket", "Packung"], ["dilim", "Scheibe"], ["yeter", "Das reicht"], ["evden", "von zu Hause"], ["araba", "Auto"], ["kitap", "Buch"], ["değil", "nicht"], ["nasıl", "wie"], ["hangi", "welche"], ["orada", "dort"], ["kadar", "bis"], ["benim", "mein"], ["senin", "dein"], ["bizim", "unser"], ["evler", "Häuser"], ["eller", "Hände"], ["okula", "zur Schule"], ["annem", "meine Mutter"], ["annen", "deine Mutter"], ["yapma", "mach das nicht"], ["gitme", "geh nicht"], ["almış", "er hat es wohl genommen"], ["gelir", "er kommt für gewöhnlich"], ["yapar", "er macht für gewöhnlich"], ["keder", "Kummer"], ["korku", "Angst"], ["gurur", "Stolz"], ["güven", "Vertrauen"], ["saygı", "Respekt"], ["içten", "von innen heraus"], ["kader", "Schicksal"], ["nasip", "das Zugeteilte"], ["sakin", "ruhig"], ["değer", "Wert"], ["kaygı", "Besorgnis"], ["heves", "Lust, Elan"], ["cimri", "geizig"], ["nazik", "höflich"], ["helal", "rechtmäßig erworben"], ["haram", "unrechtmäßig"], ["sokak", "Straße, Gasse"], ["cadde", "Hauptstraße"], ["şehir", "Stadt"], ["çanta", "Tasche"], ["bilet", "Ticket"], ["taksi", "Taxi"], ["durak", "Haltestelle"], ["yolcu", "Reisender"], ["şoför", "Fahrer"], ["inmek", "aussteigen"], ["erken", "früh"], ["hafta", "Woche"], ["ileri", "vorwärts"], ["yakın", "nah"], ["polis", "Polizei"], ["nehir", "Fluss"], ["orman", "Wald"], ["güneş", "Sonne"], ["iptal", "Stornierung"], ["varış", "Ankunft"], ["gidiş", "Hinfahrt"], ["dönüş", "Rückfahrt"], ["rötar", "Verspätung"], ["valiz", "großer Reisekoffer"], ["havuz", "Pool"], ["havlu", "Handtuch"], ["gölge", "Schatten"], ["şifre", "Passwort"], ["döviz", "Devisen"], ["sıfır", "Null"], ["dokuz", "neun"], ["yirmi", "zwanzig"], ["buçuk", "einhalb nach einer Zahl"], ["rakam", "Ziffer"], ["çarpı", "mal"], ["hepsi", "alle"], ["beşer", "je fünf"], ["gümüş", "silbern"], ["soluk", "blass"], ["canlı", "kräftig"], ["mesai", "Arbeitszeit"], ["tarih", "Datum"], ["yazın", "im Sommer"], ["kışın", "im Winter"], ["aylık", "monatlich"], ["hasat", "Ernte"], ["hemen", "sofort"], ["bitiş", "Ende"], ["alarm", "Wecker"], ["vakit", "Zeit als Gelegenheit"], ["zaman", "Zeit als Begriff"], ["imsak", "Beginn des Fastens"], ["tatil", "Ferien"], ["horon", "Horon-Tanz"], ["mahya", "Lichterschrift zwischen zwei Minaretten"], ["hanım", "Frau, nach dem Vornamen"], ["kızım", "mein Mädchen, von Älteren"], ["uygun", "angemessen"], ["kanka", "Kumpel"], ["hitap", "Anrede"], ["resmi", "förmlich"], ["paşam", "mein Pascha"], ["beyim", "mein Herr"], ["filan", "und so weiter"], ["tövbe", "um Gottes willen"], ["bence", "meiner Meinung nach"], ["şöyle", "so ungefähr"], ["böyle", "so hier"], ["valla", "wirklich"], ["kıyak", "klasse"], ["yazık", "wie schade, auch: der Arme"], ["ruhum", "meine Seele"], ["ömrüm", "mein Leben"], ["cicim", "mein Liebes im Scherz"], ["balım", "mein Honig"]];
+const GK_UEBUNG = [["sekiz", "acht"], ["yarım", "halb"], ["yeşil", "grün"], ["siyah", "schwarz"], ["beyaz", "weiß"], ["pembe", "rosa"], ["şubat", "Februar"], ["nisan", "April"], ["mayıs", "Mai"], ["eylül", "September"], ["kasım", "November"], ["sıcak", "heiß"], ["yenge", "Schwägerin"], ["hüzün", "sanfte Melancholie"], ["yürek", "Mut, Herz"], ["bavul", "Koffer"], ["iftar", "Fastenbrechen am Abend"], ["sahur", "Mahlzeit vor dem Morgengrauen"], ["hurma", "Dattel"], ["tören", "Zeremonie"], ["belki", "Vielleicht"], ["çocuk", "Kind"], ["kadın", "Frau"], ["insan", "Mensch"], ["bugün", "heute"], ["yarın", "morgen"], ["sonra", "später"], ["doğru", "richtig"], ["adres", "Adresse"], ["davet", "Einladung"], ["ikram", "Bewirtung"], ["hasta", "krank"], ["mutlu", "glücklich"], ["üzgün", "traurig"], ["rahat", "entspannt"], ["büyük", "groß"], ["küçük", "klein"], ["soğuk", "kalt"], ["hızlı", "schnell"], ["biraz", "ein bisschen"], ["bazen", "manchmal"], ["tabii", "natürlich"], ["neden", "warum"], ["çünkü", "weil"], ["torun", "Enkelkind"], ["yeğen", "Neffe oder Nichte"], ["kuzen", "Cousin"], ["damat", "Bräutigam, Schwiegersohn"], ["nişan", "Verlobung"], ["salon", "Wohnzimmer"], ["bahçe", "Garten"], ["tepsi", "Tablett"], ["tabak", "Teller"], ["çatal", "Gabel"], ["bıçak", "Messer"], ["kaşık", "Löffel"], ["reçel", "Marmelade"], ["kebap", "Kebab"], ["balık", "Fisch"], ["tavuk", "Hähnchen"], ["sebze", "Gemüse"], ["meyve", "Obst"], ["tuzlu", "salzig"], ["hesap", "Rechnung"], ["mantı", "kleine Teigtaschen mit Joghurt"], ["sarma", "gefüllte Weinblätter"], ["helva", "Helva"], ["sucuk", "würzige Knoblauchwurst"], ["midye", "Muschel"], ["turşu", "eingelegtes Gemüse"], ["soğan", "Zwiebel"], ["biber", "Paprika"], ["etsiz", "ohne Fleisch"], ["nefis", "köstlich"], ["nakit", "bar"], ["poşet", "Tüte"], ["fırın", "Bäckerei"], ["kasap", "Metzgerei"], ["manav", "Gemüsehändler"], ["paket", "Packung"], ["dilim", "Scheibe"], ["araba", "Auto"], ["kitap", "Buch"], ["nasıl", "wie"], ["keder", "Kummer"], ["korku", "Angst"], ["gurur", "Stolz"], ["güven", "Vertrauen"], ["saygı", "Respekt"], ["kader", "Schicksal"], ["sakin", "ruhig"], ["kaygı", "Besorgnis"], ["heves", "Lust, Elan"], ["cimri", "geizig"], ["nazik", "höflich"], ["sokak", "Straße, Gasse"], ["cadde", "Hauptstraße"], ["şehir", "Stadt"], ["çanta", "Tasche"], ["bilet", "Ticket"], ["taksi", "Taxi"], ["durak", "Haltestelle"], ["yolcu", "Reisender"], ["şoför", "Fahrer"], ["erken", "früh"], ["hafta", "Woche"], ["ileri", "vorwärts"], ["yakın", "nah"], ["polis", "Polizei"], ["nehir", "Fluss"], ["orman", "Wald"], ["güneş", "Sonne"], ["iptal", "Stornierung"], ["valiz", "großer Reisekoffer"], ["havuz", "Pool"], ["havlu", "Handtuch"], ["gölge", "Schatten"], ["şifre", "Passwort"], ["döviz", "Devisen"], ["sıfır", "Null"], ["dokuz", "neun"], ["yirmi", "zwanzig"], ["rakam", "Ziffer"], ["hepsi", "alle"], ["gümüş", "silbern"], ["soluk", "blass"], ["canlı", "kräftig"], ["yazın", "im Sommer"], ["kışın", "im Winter"], ["aylık", "monatlich"], ["hasat", "Ernte"], ["hemen", "sofort"], ["alarm", "Wecker"], ["tatil", "Ferien"], ["kanka", "Kumpel"], ["valla", "wirklich"], ["kıyak", "klasse"], ["yazık", "wie schade, auch: der Arme"]];
 function gkUebNeu(alt){
   let paar;
   do{ paar = GK_UEBUNG[Math.floor(Math.random() * GK_UEBUNG.length)]; }while(GK_UEBUNG.length > 1 && alt && paar[0] === alt);
@@ -6304,7 +6304,7 @@ function gkZeile(wort, farben, aktiv){
   const b = gkBuchst(wort);
   let h = "";
   for(let i = 0; i < GK_N; i++){
-    const f = farben ? farben[i] : (aktiv && i === 0 && b[i] ? "g" : (aktiv && b[i] ? "t" : ""));
+    const f = farben ? farben[i] : (aktiv && i < aktiv && b[i] ? "g" : (aktiv && b[i] ? "t" : ""));
     h += `<div class="gkc ${f}">${esc(b[i] || "")}</div>`;
   }
   return `<div class="gkr">${h}</div>`;
@@ -6325,17 +6325,23 @@ function gkTasten(st, w){
   ).join("")}</div>`;
 }
 
-/* Der erste Buchstabe ist immer vorgegeben, damit auch Anfänger einen Einstieg haben */
-function gkErster(){ return gkBuchst(gkRunde().w.w)[0]; }
+/* Vorgegeben ist immer der erste Buchstabe. Mit jedem Fehlversuch kommt
+   beim Üben nach zwei Versuchen einer dazu, beim Wort des Tages nach drei, höchstens drei. */
+function gkVorgabe(){
+  const { w, st } = gkRunde(), v = st.versuche.length;
+  const n = 1 + (GK_MODUS === "ueb" ? Math.floor(v / 2) : (v >= 3 ? 1 : 0) + (v >= 5 ? 1 : 0));
+  return gkBuchst(w.w).slice(0, Math.min(3, n)).join("");
+}
 
 function gkZeichnen(){
   const { w, st } = gkRunde(), s = gkStatistik(), ueb = GK_MODUS === "ueb";
   if(st.fertig) return ueb ? gkUebErgebnis() : gkErgebnis();
-  if(gkBuchst(GK_EINGABE)[0] !== gkErster()) GK_EINGABE = gkErster();
+  const vor = gkVorgabe(), nVor = gkBuchst(vor).length;
+  if(gkBuchst(GK_EINGABE).slice(0, nVor).join("") !== vor) GK_EINGABE = vor;
   let raster = "";
   for(let z = 0; z < GK_VERSUCHE; z++){
     if(z < st.versuche.length) raster += gkZeile(st.versuche[z], gkWerten(st.versuche[z], w.w));
-    else if(z === st.versuche.length) raster += gkZeile(GK_EINGABE, null, true);
+    else if(z === st.versuche.length) raster += gkZeile(GK_EINGABE, null, nVor);
     else raster += gkZeile("", null);
   }
   const tipp = GK_MODUS === "ueb" || st.versuche.length >= 2;
@@ -6351,7 +6357,7 @@ function gkZeichnen(){
       <div class="gkkopf"><h1>${ueb ? "Übungswort" : "Günün Kelimesi"}</h1>${ueb
         ? (us.geloest ? `<span class="gkserie">✓ ${us.geloest}</span>` : "")
         : (s.serie ? `<span class="gkserie">🔥 ${s.serie}</span>` : "")}</div>
-      <p class="gkunter">${ueb ? "Wie heißt das auf Türkisch? Wörter aus deinen Lektionen, so viele du willst." : "Das Wort des Tages. Der erste Buchstabe ist schon da."}</p>
+      <p class="gkunter">${ueb ? "Wie heißt das auf Türkisch? Wörter aus deinen Lektionen, so viele du willst." : "Das Wort des Tages. Der erste Buchstabe ist schon da, mit jedem Versuch hilft dir mehr."}</p>
       ${band}
       <div class="gkraster">${raster}</div>
       <div class="gkmeld" id="gkMeld">${esc(GK_MELDUNG)}</div>
@@ -6368,7 +6374,7 @@ function gkZeichnen(){
 function gkTaste(k){
   const { w, st } = gkRunde(), ueb = GK_MODUS === "ueb";
   if(st.fertig) return;
-  if(k === "DEL"){ const b = gkBuchst(GK_EINGABE); if(b.length > 1) GK_EINGABE = b.slice(0, -1).join(""); return gkZeichnen(); }
+  if(k === "DEL"){ const b = gkBuchst(GK_EINGABE); if(b.length > gkBuchst(gkVorgabe()).length) GK_EINGABE = b.slice(0, -1).join(""); return gkZeichnen(); }
   if(k === "ENTER"){
     if(gkBuchst(GK_EINGABE).length < GK_N){ GK_MELDUNG = "Noch nicht fünf Buchstaben"; return gkZeichnen(); }
     if(!st.versuche.length) zaehle(ueb ? "uebung-gestartet" : "spiel-gestartet", ueb ? "Übungswort begonnen" : "Wort des Tages begonnen", true);
