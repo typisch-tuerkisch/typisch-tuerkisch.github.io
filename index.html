@@ -323,6 +323,8 @@ window.addEventListener("appinstalled", function(){
   .gk .cta.gkfb{background:#1877f2;box-shadow:0 4px 0 #0f5bc4}
   .gkhint{text-align:center;color:var(--muted);font-size:12.5px;font-weight:700;margin:10px 0 0}
   .gknext{text-align:center;color:var(--muted);font-weight:800;font-size:14px;margin-top:12px}
+  .gkband{display:block;width:100%;background:var(--surface-2);border-radius:12px;padding:9px 12px;font-weight:800;font-size:13.5px;color:var(--nazar);margin:0 0 10px;text-align:center}
+  .gk .cta.gkweiter{background:var(--green);box-shadow:0 4px 0 var(--green-dark)}
   .gklink{display:inline-flex;align-items:center;gap:6px}
   .themerow.zu{opacity:1}
   .themerow.zu b{color:var(--muted)}
@@ -6266,12 +6268,35 @@ function gkWerten(rate, ziel){
   return erg;
 }
 
-let GK_EINGABE = "", GK_BILD = null, GK_MELDUNG = "";
+let GK_EINGABE = "", GK_BILD = null, GK_MELDUNG = "", GK_MODUS = "tag";
+
+/* Übungswörter: Wörter aus den Lektionen, so viele man will, zählen nicht zur Serie */
+const GK_UEBUNG = [["sekiz", "acht"], ["yarım", "halb"], ["yeşil", "grün"], ["siyah", "schwarz"], ["beyaz", "weiß"], ["pembe", "rosa"], ["şubat", "Februar"], ["nisan", "April"], ["mayıs", "Mai"], ["eylül", "September"], ["kasım", "November"], ["sıcak", "heiß"], ["yenge", "Schwägerin"], ["gülüm", "meine Rose"], ["hocam", "respektvolle Anrede"], ["kocam", "mein Ehemann"], ["koçum", "mein Großer"], ["falan", "und so"], ["neyse", "wie auch immer"], ["aynen", "genau so"], ["hüzün", "sanfte Melancholie"], ["yürek", "Mut, Herz"], ["gözüm", "mein Auge"], ["bavul", "Koffer"], ["iftar", "Fastenbrechen am Abend"], ["sahur", "Mahlzeit vor dem Morgengrauen"], ["hurma", "Dattel"], ["tören", "Zeremonie"], ["belki", "Vielleicht"], ["onlar", "sie (Mehrzahl)"], ["çocuk", "Kind"], ["kadın", "Frau"], ["insan", "Mensch"], ["bugün", "heute"], ["yarın", "morgen"], ["sonra", "später"], ["doğru", "richtig"], ["bekle", "Warte"], ["dinle", "Hör zu"], ["söyle", "Sag"], ["anlat", "Erzähl"], ["almak", "nehmen"], ["açmak", "öffnen"], ["adres", "Adresse"], ["davet", "Einladung"], ["ikram", "Bewirtung"], ["hasta", "krank"], ["mutlu", "glücklich"], ["üzgün", "traurig"], ["rahat", "entspannt"], ["büyük", "groß"], ["küçük", "klein"], ["soğuk", "kalt"], ["hızlı", "schnell"], ["biraz", "ein bisschen"], ["bazen", "manchmal"], ["tabii", "natürlich"], ["olmaz", "geht nicht"], ["neden", "warum"], ["çünkü", "weil"], ["torun", "Enkelkind"], ["yeğen", "Neffe oder Nichte"], ["kuzen", "Cousin"], ["damat", "Bräutigam, Schwiegersohn"], ["nişan", "Verlobung"], ["salon", "Wohnzimmer"], ["bahçe", "Garten"], ["tepsi", "Tablett"], ["öpmek", "küssen"], ["tabak", "Teller"], ["çatal", "Gabel"], ["bıçak", "Messer"], ["kaşık", "Löffel"], ["reçel", "Marmelade"], ["kebap", "Kebab"], ["balık", "Fisch"], ["tavuk", "Hähnchen"], ["sebze", "Gemüse"], ["meyve", "Obst"], ["tuzlu", "salzig"], ["hesap", "Rechnung"], ["mantı", "kleine Teigtaschen mit Joghurt"], ["sarma", "gefüllte Weinblätter"], ["helva", "Helva"], ["sucuk", "würzige Knoblauchwurst"], ["midye", "Muschel"], ["turşu", "eingelegtes Gemüse"], ["soğan", "Zwiebel"], ["biber", "Paprika"], ["etsiz", "ohne Fleisch"], ["nefis", "köstlich"], ["nakit", "bar"], ["poşet", "Tüte"], ["fırın", "Bäckerei"], ["kasap", "Metzgerei"], ["manav", "Gemüsehändler"], ["litre", "Liter"], ["paket", "Packung"], ["dilim", "Scheibe"], ["yeter", "Das reicht"], ["evden", "von zu Hause"], ["araba", "Auto"], ["kitap", "Buch"], ["değil", "nicht"], ["nasıl", "wie"], ["hangi", "welche"], ["orada", "dort"], ["kadar", "bis"], ["benim", "mein"], ["senin", "dein"], ["bizim", "unser"], ["evler", "Häuser"], ["eller", "Hände"], ["okula", "zur Schule"], ["annem", "meine Mutter"], ["annen", "deine Mutter"], ["yapma", "mach das nicht"], ["gitme", "geh nicht"], ["almış", "er hat es wohl genommen"], ["gelir", "er kommt für gewöhnlich"], ["yapar", "er macht für gewöhnlich"], ["keder", "Kummer"], ["korku", "Angst"], ["gurur", "Stolz"], ["güven", "Vertrauen"], ["saygı", "Respekt"], ["içten", "von innen heraus"], ["kader", "Schicksal"], ["nasip", "das Zugeteilte"], ["sakin", "ruhig"], ["değer", "Wert"], ["kaygı", "Besorgnis"], ["heves", "Lust, Elan"], ["cimri", "geizig"], ["nazik", "höflich"], ["helal", "rechtmäßig erworben"], ["haram", "unrechtmäßig"], ["sokak", "Straße, Gasse"], ["cadde", "Hauptstraße"], ["şehir", "Stadt"], ["çanta", "Tasche"], ["bilet", "Ticket"], ["taksi", "Taxi"], ["durak", "Haltestelle"], ["yolcu", "Reisender"], ["şoför", "Fahrer"], ["inmek", "aussteigen"], ["erken", "früh"], ["hafta", "Woche"], ["ileri", "vorwärts"], ["yakın", "nah"], ["polis", "Polizei"], ["nehir", "Fluss"], ["orman", "Wald"], ["güneş", "Sonne"], ["iptal", "Stornierung"], ["varış", "Ankunft"], ["gidiş", "Hinfahrt"], ["dönüş", "Rückfahrt"], ["rötar", "Verspätung"], ["valiz", "großer Reisekoffer"], ["havuz", "Pool"], ["havlu", "Handtuch"], ["gölge", "Schatten"], ["şifre", "Passwort"], ["döviz", "Devisen"], ["sıfır", "Null"], ["dokuz", "neun"], ["yirmi", "zwanzig"], ["buçuk", "einhalb nach einer Zahl"], ["rakam", "Ziffer"], ["çarpı", "mal"], ["hepsi", "alle"], ["beşer", "je fünf"], ["gümüş", "silbern"], ["soluk", "blass"], ["canlı", "kräftig"], ["mesai", "Arbeitszeit"], ["tarih", "Datum"], ["yazın", "im Sommer"], ["kışın", "im Winter"], ["aylık", "monatlich"], ["hasat", "Ernte"], ["hemen", "sofort"], ["bitiş", "Ende"], ["alarm", "Wecker"], ["vakit", "Zeit als Gelegenheit"], ["zaman", "Zeit als Begriff"], ["imsak", "Beginn des Fastens"], ["tatil", "Ferien"], ["horon", "Horon-Tanz"], ["mahya", "Lichterschrift zwischen zwei Minaretten"], ["hanım", "Frau, nach dem Vornamen"], ["kızım", "mein Mädchen, von Älteren"], ["uygun", "angemessen"], ["kanka", "Kumpel"], ["hitap", "Anrede"], ["resmi", "förmlich"], ["paşam", "mein Pascha"], ["beyim", "mein Herr"], ["filan", "und so weiter"], ["tövbe", "um Gottes willen"], ["bence", "meiner Meinung nach"], ["şöyle", "so ungefähr"], ["böyle", "so hier"], ["valla", "wirklich"], ["kıyak", "klasse"], ["yazık", "wie schade, auch: der Arme"], ["ruhum", "meine Seele"], ["ömrüm", "mein Leben"], ["cicim", "mein Liebes im Scherz"], ["balım", "mein Honig"]];
+function gkUebNeu(alt){
+  let paar;
+  do{ paar = GK_UEBUNG[Math.floor(Math.random() * GK_UEBUNG.length)]; }while(GK_UEBUNG.length > 1 && alt && paar[0] === alt);
+  const u = { w: paar[0], de: paar[1], versuche: [], fertig: false, geloest: false };
+  gkSpeichern("tt_gk_ueb", u);
+  return u;
+}
+function gkUebStand(){
+  const u = gkLaden("tt_gk_ueb", null);
+  return (u && u.w) ? u : gkUebNeu();
+}
+function gkUebStat(){ return gkLaden("tt_gk_ueb_stat", { gespielt: 0, geloest: 0 }); }
+function gkRunde(){
+  if(GK_MODUS === "ueb"){
+    const u = gkUebStand();
+    return { w: { w: u.w, tip: "Auf Deutsch: " + u.de }, st: u };
+  }
+  return { w: gkWort(), st: gkStand() };
+}
 
 function gkScreen(){
-  const w = gkWort(), st = gkStand();
-  if(st.fertig) return gkErgebnis();
-  zaehle("spiel-geoeffnet", "Wort des Tages geöffnet", true);
+  GK_EINGABE = "";
+  const st = gkStand();
+  GK_MODUS = st.fertig ? "ueb" : "tag";
+  zaehle("spiel-geoeffnet", "Spiel geöffnet", true);
   gkZeichnen();
 }
 
@@ -6301,11 +6326,12 @@ function gkTasten(st, w){
 }
 
 /* Der erste Buchstabe ist immer vorgegeben, damit auch Anfänger einen Einstieg haben */
-function gkErster(){ return gkBuchst(gkWort().w)[0]; }
+function gkErster(){ return gkBuchst(gkRunde().w.w)[0]; }
 
 function gkZeichnen(){
-  const w = gkWort(), st = gkStand(), s = gkStatistik();
-  if(!st.fertig && gkBuchst(GK_EINGABE)[0] !== gkErster()) GK_EINGABE = gkErster();
+  const { w, st } = gkRunde(), s = gkStatistik(), ueb = GK_MODUS === "ueb";
+  if(st.fertig) return ueb ? gkUebErgebnis() : gkErgebnis();
+  if(gkBuchst(GK_EINGABE)[0] !== gkErster()) GK_EINGABE = gkErster();
   let raster = "";
   for(let z = 0; z < GK_VERSUCHE; z++){
     if(z < st.versuche.length) raster += gkZeile(st.versuche[z], gkWerten(st.versuche[z], w.w));
@@ -6313,34 +6339,53 @@ function gkZeichnen(){
     else raster += gkZeile("", null);
   }
   const tipp = st.versuche.length >= 2;
+  const tag = gkStand();
+  const band = ueb
+    ? `<button class="gkband" id="gkBand">${tag.fertig
+        ? `Wort des Tages ${tag.geloest ? "gelöst ✓" : "vorbei"}, Ergebnis ansehen`
+        : "Zum Wort des Tages"}</button>`
+    : `<button class="gkband" id="gkBand">Lieber erst üben, ohne Wertung</button>`;
+  const us = gkUebStat();
   app.innerHTML = topbar() + reiter("spiel") + `
     <div class="gk">
-      <div class="gkkopf"><h1>Günün Kelimesi</h1>${s.serie ? `<span class="gkserie">🔥 ${s.serie}</span>` : ""}</div>
-      <p class="gkunter">Das Wort des Tages. Der erste Buchstabe ist schon da, sechs Versuche.</p>
+      <div class="gkkopf"><h1>${ueb ? "Übungswort" : "Günün Kelimesi"}</h1>${ueb
+        ? (us.geloest ? `<span class="gkserie">✓ ${us.geloest}</span>` : "")
+        : (s.serie ? `<span class="gkserie">🔥 ${s.serie}</span>` : "")}</div>
+      <p class="gkunter">${ueb ? "Wörter aus deinen Lektionen, so viele du willst." : "Das Wort des Tages. Der erste Buchstabe ist schon da."}</p>
+      ${band}
       <div class="gkraster">${raster}</div>
       <div class="gkmeld" id="gkMeld">${esc(GK_MELDUNG)}</div>
-      ${tipp ? `<div class="gktipp">Tipp: ${esc(w.tip)}</div>` : ""}
+      ${tipp ? `<div class="gktipp">${ueb ? "" : "Tipp: "}${esc(w.tip)}</div>` : ""}
       ${gkTasten(st, w)}
     </div>`;
   GK_MELDUNG = "";
   document.getElementById("chip").onclick = profileSheet;
   wireReiter();
+  document.getElementById("gkBand").onclick = () => { GK_MODUS = ueb ? "tag" : "ueb"; GK_EINGABE = ""; gkZeichnen(); };
   app.querySelectorAll("[data-k]").forEach(b => { b.onclick = () => gkTaste(b.dataset.k); });
 }
 
 function gkTaste(k){
-  const st = gkStand();
+  const { w, st } = gkRunde(), ueb = GK_MODUS === "ueb";
   if(st.fertig) return;
   if(k === "DEL"){ const b = gkBuchst(GK_EINGABE); if(b.length > 1) GK_EINGABE = b.slice(0, -1).join(""); return gkZeichnen(); }
   if(k === "ENTER"){
     if(gkBuchst(GK_EINGABE).length < GK_N){ GK_MELDUNG = "Noch nicht fünf Buchstaben"; return gkZeichnen(); }
-    const w = gkWort();
-    if(!st.versuche.length) zaehle("spiel-gestartet", "Wort des Tages begonnen", true);
+    if(!st.versuche.length) zaehle(ueb ? "uebung-gestartet" : "spiel-gestartet", ueb ? "Übungswort begonnen" : "Wort des Tages begonnen", true);
     st.versuche.push(GK_EINGABE);
     GK_EINGABE = "";
     const ok = gkGross(st.versuche[st.versuche.length - 1]) === gkGross(w.w);
-    if(ok || st.versuche.length >= GK_VERSUCHE){
-      st.fertig = true; st.geloest = ok;
+    const ende = ok || st.versuche.length >= GK_VERSUCHE;
+    if(ende){ st.fertig = true; st.geloest = ok; sfx(ok ? "done" : "wrong"); }
+    if(ueb){
+      gkSpeichern("tt_gk_ueb", st);
+      if(ende){
+        const us = gkUebStat(); us.gespielt++; if(ok) us.geloest++;
+        gkSpeichern("tt_gk_ueb_stat", us);
+      }
+      return gkZeichnen();
+    }
+    if(ende){
       const s = gkStatistik();
       s.gespielt++;
       if(ok){
@@ -6349,20 +6394,37 @@ function gkTaste(k){
         s.serie = (s.zuletzt === gestern) ? s.serie + 1 : 1;
         s.beste = Math.max(s.beste || 0, s.serie);
         s.zuletzt = w.tag;
-        sfx("done");
-      } else {
-        s.serie = 0;
-        sfx("wrong");
-      }
+        zaehle("spiel-geloest", "Wort des Tages gelöst", true);
+      } else s.serie = 0;
       gkSpeichern("tt_gk_stat", s);
-      gkSpeichern("tt_gk", st);
-      if(ok) zaehle("spiel-geloest", "Wort des Tages gelöst", true);
-      return gkErgebnis();
     }
     gkSpeichern("tt_gk", st);
     return gkZeichnen();
   }
   if(gkBuchst(GK_EINGABE).length < GK_N){ GK_EINGABE += k; gkZeichnen(); }
+}
+
+/* Ergebnis eines Übungsworts: kein Teilen, gleich das nächste Wort */
+function gkUebErgebnis(){
+  const u = gkUebStand(), us = gkUebStat();
+  const mini = u.versuche.map(v => `<div class="gkmr">${gkWerten(v, u.w).map(f => `<i class="${f}"></i>`).join("")}</div>`).join("");
+  app.innerHTML = topbar() + reiter("spiel") + `
+    <div class="gk">
+      <div class="gkkopf"><h1>Übungswort</h1><span class="gkserie">✓ ${us.geloest}</span></div>
+      <div class="gkwon ${u.geloest ? "" : "verl"}">${u.geloest ? `Aferin, ${u.versuche.length}/${GK_VERSUCHE}` : "Fast, das war es"}</div>
+      <div class="gkmini">${mini}</div>
+      <div class="gkkarte">
+        <div class="gkwort">${esc(gkGross(u.w))}</div>
+        <div class="gksilb">${esc(u.de)}</div>
+      </div>
+      <button class="cta gkweiter" id="gkNext">Nächstes Wort</button>
+      <button class="gkband" id="gkBand" style="margin-top:14px">${gkStand().fertig ? "Wort des Tages, Ergebnis ansehen" : "Zum Wort des Tages"}</button>
+      <p class="gknext">Bisher geübt: ${us.gespielt} ${us.gespielt === 1 ? "Wort" : "Wörter"}, davon ${us.geloest} gelöst</p>
+    </div>`;
+  document.getElementById("chip").onclick = profileSheet;
+  wireReiter();
+  document.getElementById("gkNext").onclick = () => { gkUebNeu(u.w); GK_EINGABE = ""; gkZeichnen(); };
+  document.getElementById("gkBand").onclick = () => { GK_MODUS = "tag"; GK_EINGABE = ""; gkZeichnen(); };
 }
 
 /* Tastatur am Computer */
@@ -6417,6 +6479,8 @@ function gkErgebnis(){
         <div><b>${quote}%</b><span>Gelöst</span></div>
         <div><b>${s.serie}</b><span>Serie</span></div>
       </div>
+      <button class="cta gkweiter" id="gkWeiter">Weiterspielen mit Übungswörtern</button>
+      <p class="gkhint" style="margin-top:14px">Dein Ergebnis teilen</p>
       <button class="cta gkig" id="gkIg">📸 Auf Instagram teilen</button>
       <button class="cta gkfb" id="gkFb">f&nbsp; Auf Facebook teilen</button>
       <p class="gkhint" id="gkHint">Markiere ${GK_HANDLE}, der Text wird beim Teilen kopiert</p>
@@ -6426,13 +6490,14 @@ function gkErgebnis(){
   wireReiter();
   GK_BILD = null;
   gkBildMachen(st, w, s).then(b => { GK_BILD = b; }).catch(() => {});
+  document.getElementById("gkWeiter").onclick = () => { GK_MODUS = "ueb"; GK_EINGABE = ""; const u = gkUebStand(); if(u.fertig) gkUebNeu(u.w); gkZeichnen(); };
   document.getElementById("gkIg").onclick = () => gkTeilen("instagram");
   document.getElementById("gkFb").onclick = () => gkTeilen("facebook");
   const uhr = setInterval(() => {
     const u = document.getElementById("gkUhr");
     if(!u){ clearInterval(uhr); return; }
     u.textContent = gkCountdown();
-    if(gkWort().tag !== w.tag){ clearInterval(uhr); gkScreen(); }
+    if(gkWort().tag !== w.tag){ clearInterval(uhr); if(document.querySelector(".gkwon")) gkScreen(); }
   }, 1000);
 }
 
