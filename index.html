@@ -114,6 +114,20 @@ window.addEventListener("appinstalled", function(){
 
   /* ---------- top bar ---------- */
   .topbar{display:flex;align-items:center;gap:14px;padding:14px 18px 10px}
+  /* Winter: Schnee und Lichterkette, nur vom 1. Dezember bis 6. Januar */
+  .winter .topbar{position:relative}
+  .winter .topbar::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:14px;pointer-events:none;
+    background:
+      radial-gradient(circle at 50% 70%,#ff5a4e 0 4px,transparent 5px) 0 0/72px 14px repeat-x,
+      radial-gradient(circle at 50% 70%,#ffd34d 0 4px,transparent 5px) 24px 0/72px 14px repeat-x,
+      radial-gradient(circle at 50% 70%,#4fb3ff 0 4px,transparent 5px) 48px 0/72px 14px repeat-x,
+      linear-gradient(#5c7a4a,#5c7a4a) 0 4px/100% 1.5px no-repeat;
+    animation:wlicht 2.4s ease-in-out infinite;filter:drop-shadow(0 0 3px rgba(255,220,120,.7))}
+  @keyframes wlicht{50%{filter:drop-shadow(0 0 7px rgba(255,220,120,1)) brightness(1.15)}}
+  .wschnee{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+  .wschnee i{position:absolute;top:-24px;color:#b9d7ee;font-style:normal;opacity:.6;animation:wfall linear infinite;text-shadow:0 0 2px #fff}
+  @keyframes wfall{to{transform:translate3d(var(--dx),110vh,0) rotate(220deg)}}
+  @media (prefers-reduced-motion:reduce){.wschnee{display:none}.winter .topbar::after{animation:none}}
   .wortmarke{font-weight:800;font-size:15.5px;color:var(--muted);letter-spacing:-.01em}
   .wortmarke b{font-weight:900;color:var(--red)}
   .stat{display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px}
@@ -7525,5 +7539,27 @@ try{
 }catch(e){}
 </script>
 
+<script>
+/* Winterzeit: leiser Schnee und eine Lichterkette, die Seite bleibt wie sie ist */
+(function(){
+  const d = new Date(), m = d.getMonth() + 1, t = d.getDate();
+  if(!(m === 12 || (m === 1 && t <= 6))) return;
+  document.body.classList.add("winter");
+  const box = document.createElement("div");
+  box.className = "wschnee"; box.setAttribute("aria-hidden", "true");
+  const zeichen = ["❄", "❅", "•", "❆", "•"];
+  for(let i = 0; i < 20; i++){
+    const f = document.createElement("i");
+    f.textContent = zeichen[i % zeichen.length];
+    f.style.left = (Math.random() * 100) + "vw";
+    f.style.fontSize = (8 + Math.random() * 12) + "px";
+    f.style.animationDuration = (9 + Math.random() * 10) + "s";
+    f.style.animationDelay = (-Math.random() * 18) + "s";
+    f.style.setProperty("--dx", (Math.random() * 60 - 30) + "px");
+    box.appendChild(f);
+  }
+  document.body.appendChild(box);
+})();
+</script>
 </body>
 </html>
