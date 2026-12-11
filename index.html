@@ -6398,6 +6398,7 @@ function gkRunde(){
 }
 
 function gkScreen(){
+  window.__bmTippGezeigt = false;
   GK_EINGABE = "";
   const st = gkStand();
   GK_MODUS = st.fertig ? "ueb" : "tag";
@@ -6473,7 +6474,7 @@ function gkZeichnen(){
   GK_MELDUNG = "";
   document.getElementById("chip").onclick = profileSheet;
   wireReiter();
-  document.getElementById("gkBand").onclick = () => { GK_MODUS = ueb ? "tag" : "ueb"; GK_EINGABE = ""; gkZeichnen(); };
+  document.getElementById("gkBand").onclick = () => { GK_MODUS = ueb ? "tag" : "ueb"; GK_EINGABE = ""; window.__bmTippGezeigt = false; gkZeichnen(); };
   app.querySelectorAll("[data-k]").forEach(b => { b.onclick = () => gkTaste(b.dataset.k); });
 }
 
@@ -6882,8 +6883,8 @@ function bmScreen(){
     rh.scrollTop += ((a0.top + a1.bottom) / 2) - (r0.top + r0.height / 2);
   }
   /* einmal zeigen, wo es groß wird */
-  let hinw = false;
-  try{ hinw = !voll && localStorage.getItem("tt_bm_vollhinweis") !== "1"; }catch(e){}
+  /* bei jedem Öffnen der Bulmaca einmal zeigen, wo es groß wird */
+  const hinw = !voll && !window.__bmTippGezeigt;
   if(hinw){
     const vb = g("bmVoll").getBoundingClientRect();
     const tipp = document.createElement("div");
@@ -6892,8 +6893,10 @@ function bmScreen(){
     tipp.style.top = (vb.bottom + scrollY + 10) + "px";
     tipp.style.right = Math.max(8, innerWidth - vb.right - 4) + "px";
     document.body.appendChild(tipp);
+    window.__bmTippGezeigt = true;
+    setTimeout(() => { if(tipp.isConnected) weg(); }, 7000);
     g("bmVoll").classList.add("puls");
-    const weg = () => { try{ localStorage.setItem("tt_bm_vollhinweis", "1"); }catch(e){} tipp.remove(); const v = g("bmVoll"); if(v) v.classList.remove("puls"); };
+    const weg = () => { tipp.remove(); const v = document.getElementById("bmVoll"); if(v) v.classList.remove("puls"); };
     tipp.onclick = weg;
     g("bmVoll").addEventListener("click", weg, { once: true });
   }
@@ -7184,7 +7187,7 @@ function gkErgebnis(){
   wireReiter();
   GK_BILD = null;
   gkBildMachen(st, w, s).then(b => { GK_BILD = b; }).catch(() => {});
-  document.getElementById("gkWeiter").onclick = () => { GK_MODUS = "ueb"; GK_EINGABE = ""; bmScreen(); };
+  document.getElementById("gkWeiter").onclick = () => { GK_MODUS = "ueb"; GK_EINGABE = ""; window.__bmTippGezeigt = false; bmScreen(); };
   document.getElementById("gkIg").onclick = () => gkTeilen("instagram");
   document.getElementById("gkFb").onclick = () => gkTeilen("facebook");
   const uhr = setInterval(() => {
