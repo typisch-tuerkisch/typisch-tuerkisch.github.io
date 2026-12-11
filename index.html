@@ -115,7 +115,7 @@ window.addEventListener("appinstalled", function(){
   /* ---------- top bar ---------- */
   .topbar{display:flex;align-items:center;gap:14px;padding:14px 18px 10px}
   /* Winter: Schnee und Lichterkette, nur vom 1. Dezember bis 6. Januar */
-  .winter .topbar{position:relative}
+  .winter .topbar{position:relative;z-index:5}
   .winter .topbar::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:14px;pointer-events:none;
     background:
       radial-gradient(circle at 50% 70%,#ff5a4e 0 4px,transparent 5px) 0 0/72px 14px repeat-x,
@@ -124,6 +124,17 @@ window.addEventListener("appinstalled", function(){
       linear-gradient(#5c7a4a,#5c7a4a) 0 4px/100% 1.5px no-repeat;
     animation:wlicht 2.4s ease-in-out infinite;filter:drop-shadow(0 0 3px rgba(255,220,120,.7))}
   @keyframes wlicht{50%{filter:drop-shadow(0 0 7px rgba(255,220,120,1)) brightness(1.15)}}
+  /* Winter, festlich aber ruhig */
+  .winter .wortmarke{color:#2f6b3a}
+  .winter .wortmarke b{color:#c62f2a}
+  .winter .herorow{position:relative}
+  .winter .herorow .logo{position:relative}
+  .winter .herorow::before{content:"";position:absolute;left:-10px;top:-20px;width:46px;height:40px;background:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2056%22%3E%3Cpath%20d%3D%22M8%2040C14%2018%2030%204%2050%208c6%201%209%206%206%2010-5-3-12-2-16%204%204%206%206%2012%206%2018z%22%20fill%3D%22%23d6322f%22/%3E%3Cpath%20d%3D%22M40%2022c4-6%2011-7%2016-4%22%20fill%3D%22none%22%20stroke%3D%22%23a82420%22%20stroke-width%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%2236%22%20width%3D%2250%22%20height%3D%2214%22%20rx%3D%227%22%20fill%3D%22%23fff%22%20stroke%3D%22%23e5e5e5%22/%3E%3Ccircle%20cx%3D%2257%22%20cy%3D%2216%22%20r%3D%227%22%20fill%3D%22%23fff%22%20stroke%3D%22%23e5e5e5%22/%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(-18deg);z-index:2;pointer-events:none}
+  .winter .topbar::before{content:"";position:absolute;right:70px;top:14px;width:22px;height:30px;background:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2056%22%3E%3Cpath%20d%3D%22M20%200v6%22%20stroke%3D%22%235c7a4a%22%20stroke-width%3D%222%22/%3E%3Crect%20x%3D%228%22%20y%3D%226%22%20width%3D%2224%22%20height%3D%2210%22%20rx%3D%223%22%20fill%3D%22%23fff%22%20stroke%3D%22%23ddd%22/%3E%3Cpath%20d%3D%22M10%2016h20v20c0%208-4%2014-12%2016-6%202-14%200-15-6-1-5%203-8%207-9z%22%20fill%3D%22%23c62f2a%22/%3E%3Cpath%20d%3D%22M12%2024h16M12%2031h16%22%20stroke%3D%22%23e9c46a%22%20stroke-width%3D%222.5%22/%3E%3C/svg%3E") center/contain no-repeat;transform-origin:50% 0;animation:wsocke 4s ease-in-out infinite;z-index:3;pointer-events:none}
+  @keyframes wsocke{50%{transform:rotate(6deg)}}
+  .wschlitten{position:fixed;top:16px;left:-200px;width:150px;height:34px;background:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20250%2056%22%3E%3Cg%20transform%3D%22translate%280%200%29%22%20fill%3D%22%23b8862a%22%20stroke%3D%22%23b8862a%22%3E%3Cellipse%20cx%3D%2222%22%20cy%3D%2230%22%20rx%3D%2215%22%20ry%3D%227%22%20stroke%3D%22none%22/%3E%3Cpath%20d%3D%22M11%2035l-3%2012M15%2036l-1%2012M29%2036l2%2012M33%2035l4%2011%22%20stroke-width%3D%222.4%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M34%2027l6-9%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22/%3E%3Cellipse%20cx%3D%2243%22%20cy%3D%2216%22%20rx%3D%226%22%20ry%3D%224%22%20stroke%3D%22none%22/%3E%3Cpath%20d%3D%22M41%2012l-3-8m1%204l-4-3M44%2012l2-8m-1%204l4-3%22%20stroke-width%3D%221.8%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2856%200%29%22%20fill%3D%22%23b8862a%22%20stroke%3D%22%23b8862a%22%3E%3Cellipse%20cx%3D%2222%22%20cy%3D%2230%22%20rx%3D%2215%22%20ry%3D%227%22%20stroke%3D%22none%22/%3E%3Cpath%20d%3D%22M11%2035l-3%2012M15%2036l-1%2012M29%2036l2%2012M33%2035l4%2011%22%20stroke-width%3D%222.4%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M34%2027l6-9%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22/%3E%3Cellipse%20cx%3D%2243%22%20cy%3D%2216%22%20rx%3D%226%22%20ry%3D%224%22%20stroke%3D%22none%22/%3E%3Cpath%20d%3D%22M41%2012l-3-8m1%204l-4-3M44%2012l2-8m-1%204l4-3%22%20stroke-width%3D%221.8%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3C/g%3E%3Cpath%20d%3D%22M108%2026q20%202%2040%206%22%20stroke%3D%22%23b8862a%22%20stroke-width%3D%221.5%22%20fill%3D%22none%22/%3E%3Cpath%20d%3D%22M48%2026q14%201%2010%204%22%20stroke%3D%22%23b8862a%22%20stroke-width%3D%221.5%22%20fill%3D%22none%22/%3E%3Cpath%20d%3D%22M150%2044h80c8%200%2012-6%2013-12%22%20stroke%3D%22%23b8862a%22%20stroke-width%3D%223%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M156%2024h50l8%2016h-58z%22%20fill%3D%22%23c62f2a%22/%3E%3Cpath%20d%3D%22M156%2024h50%22%20stroke%3D%22%23b8862a%22%20stroke-width%3D%222%22/%3E%3Ccircle%20cx%3D%22186%22%20cy%3D%2213%22%20r%3D%227%22%20fill%3D%22%23f4d1b0%22/%3E%3Cpath%20d%3D%22M178%2012c2-9%2015-10%2018-1z%22%20fill%3D%22%23c62f2a%22/%3E%3Ccircle%20cx%3D%22198%22%20cy%3D%227%22%20r%3D%222.6%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M180%2015c3%207%209%207%2012%200z%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none;z-index:39;opacity:.9;animation:wflug 16s linear 3s 1 forwards}
+  @keyframes wflug{0%{transform:translate(0,0)}50%{transform:translate(calc(50vw + 140px),-8px)}100%{transform:translate(calc(100vw + 300px),2px)}}
+  @media (prefers-reduced-motion:reduce){.wschlitten{display:none}.winter .topbar::before{animation:none}}
   .wschnee{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
   .wschnee i{position:absolute;top:-24px;color:#b9d7ee;font-style:normal;opacity:.6;animation:wfall linear infinite;text-shadow:0 0 2px #fff}
   @keyframes wfall{to{transform:translate3d(var(--dx),110vh,0) rotate(220deg)}}
@@ -7559,6 +7570,12 @@ try{
     box.appendChild(f);
   }
   document.body.appendChild(box);
+  const flug = () => {
+    const alt = document.querySelector(".wschlitten"); if(alt) alt.remove();
+    const sl = document.createElement("div"); sl.className = "wschlitten"; sl.setAttribute("aria-hidden", "true");
+    document.body.appendChild(sl);
+  };
+  flug(); setInterval(flug, 90000);
 })();
 </script>
 </body>
